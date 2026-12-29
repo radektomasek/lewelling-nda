@@ -44,7 +44,7 @@ for (const width of [360, 390, 412]) {
 
 // At these widths the header is nearly full, where a stand-in that is a little
 // wide pushes the menu button onto a second row.
-for (const width of [327, 338, 375, 381]) {
+for (const width of [320, 327, 338, 360, 375, 381, 400, 760]) {
   test(`the header keeps its height at ${width}px`, async ({ browser, baseURL }) => {
     for (const path of pages) {
       const url = new URL(path, baseURL).href;

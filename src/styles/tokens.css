@@ -32,6 +32,7 @@
     --text-secondary: var(--clr-slate);
     --text-muted: var(--clr-muted);
     --text-eyebrow: var(--clr-ochre);
+    --text-town: var(--clr-forest);
     --text-link: var(--clr-forest);
     --text-link-hover: var(--clr-forest-hover);
     --text-error: var(--clr-error);
@@ -60,6 +61,7 @@
     --border-input: var(--clr-input-border);
     --border-error: var(--clr-error);
     --border-on-dark: var(--clr-footer-rule);
+    --border-accent: var(--clr-gold);
 
     /* Forest on light and gold backgrounds. .surface-dark switches it to gold. */
     --focus-ring: var(--clr-forest);

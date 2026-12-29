@@ -22,6 +22,7 @@ for (const path of pages) {
 
     // Two subsets (latin, latin-ext) for each family and weight.
     const expected = [
+      "Montserrat 400",
       "Montserrat 600",
       "Montserrat 700",
       "Open Sans 400",

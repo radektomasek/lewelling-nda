@@ -3,7 +3,6 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    color: var(--text-main);
     text-decoration: none;
 
     @media (width >= 760px) {
@@ -11,7 +10,7 @@
     }
 
     /* Beside the icon-only menu button, on one row down to 320px. */
-    @media (width < 375px) {
+    @media (width < 360px) {
       max-width: calc(100% - var(--size-touch) - var(--space-xs));
     }
 
@@ -23,43 +22,6 @@
       @media (width >= 760px) {
         width: 2.75rem;
         height: 2.75rem;
-      }
-    }
-
-    & .words {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-
-    & .name {
-      font-family: var(--font-heading);
-      font-size: 1.375rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-
-      @media (width >= 760px) {
-        font-size: 1.75rem;
-      }
-    }
-
-    & .descriptor {
-      margin-top: var(--space-2xs);
-      color: var(--text-muted);
-      font-family: var(--font-caps);
-      font-size: 0.5625rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      white-space: nowrap;
-
-      @media (width < 375px) {
-        white-space: normal;
-      }
-
-      @media (width >= 760px) {
-        font-size: 0.6875rem;
-        letter-spacing: 0.1em;
       }
     }
   }

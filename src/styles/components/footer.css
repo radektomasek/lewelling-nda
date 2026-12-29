@@ -12,25 +12,6 @@
       min-width: 0;
     }
 
-    & .short-name {
-      display: block;
-      font-family: var(--font-heading);
-      font-size: 1.5rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    & .descriptor {
-      display: block;
-      margin-top: var(--space-2xs);
-      color: var(--text-on-dark-secondary);
-      font-family: var(--font-caps);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
     & nav {
       display: flex;
       flex-direction: column;
