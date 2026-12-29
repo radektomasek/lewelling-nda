@@ -1,0 +1,9 @@
+/* The only place the layer order is declared. */
+@layer reset, base, layout, components, utilities;
+
+@import "./tokens.css";
+@import "./reset.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./components.css";
+@import "./utilities.css";

@@ -7,3 +7,5 @@ dist/
 .dev.vars
 *.sql
 *.dump
+test-results/
+playwright-report/
