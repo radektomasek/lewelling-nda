@@ -15,7 +15,13 @@ Astro (static, server island for the meeting date), Svelte + TypeScript for the 
 `src/` site, `worker/` signup API, `infra/` Fly and listmonk config, `src/content/legal/` policy text, `docs/`.
 
 ## Rules
-- Modern plain CSS in layers `reset, base, layout, components, utilities`; component styles go in `components`. Meaning variables only, HSL, `rem`, native nesting. No CSS framework.
+- CSS lives only in src/styles. No `<style>` blocks or style attributes in .astro or .svelte files.
+- Layers, declared once: reset, base, layout, components, utilities.
+- Before adding a rule, reuse an element default, shared pattern or utility. New component rules go in `src/styles/components/<name>.css`, in the components layer.
+- Components use meaning variables only, never palette variables or raw colors. Colors in HSL, sizes in rem, native nesting.
+- Media queries use px; the main breakpoint is 760px.
+- No CSS framework.
+- The style check in CI enforces these. Never weaken or skip it to make a change pass; ask first.
 - Fonts self-hosted as woff2. Art in SVG.
 - This repo is public: no secrets, subscriber data, database dumps or personal names, emails or phones (anonymize test fixtures).
 - Ask before anything that costs money, changes DNS, deploys to production or sends email to real people.

@@ -1,0 +1,33 @@
+@layer components {
+  .top-bar {
+    font-size: var(--text-eyebrow-size);
+
+    @media (width >= 760px) {
+      font-size: var(--text-fine);
+    }
+
+    & .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-block: 0.4375rem;
+
+      @media (width >= 760px) {
+        padding-block: var(--space-xs);
+      }
+    }
+
+    & .place {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    & svg {
+      flex: none;
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+  }
+}

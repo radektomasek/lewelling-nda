@@ -1,0 +1,23 @@
+@layer components {
+  .breadcrumb {
+    & ol {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-label);
+    }
+
+    & a {
+      @media (width >= 760px) {
+        min-height: 2rem;
+      }
+    }
+
+    & .separator,
+    & .current {
+      color: var(--text-muted);
+    }
+  }
+}

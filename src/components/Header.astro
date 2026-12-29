@@ -32,7 +32,7 @@ const menu =
   <Logo />
   {
     nav === "home" && (
-      <nav class="wide-nav" aria-label="Main">
+      <nav class="wide-nav desktop-only" aria-label="Main">
         {sections.map(({ href, label }) => (
           <a href={href}>{label}</a>
         ))}
@@ -41,50 +41,3 @@ const menu =
   }
   <MobileMenu client:load links={menu} current={path} />
 </header>
-
-<style>
-  @layer components {
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.625rem var(--space-xs);
-      padding-block: var(--space-sm);
-
-      @media (width >= 47.5rem) {
-        gap: var(--space-sm) var(--space-md);
-        padding-block: var(--space-lg);
-      }
-    }
-
-    .wide-nav {
-      display: none;
-      gap: var(--space-md);
-
-      @media (width >= 47.5rem) {
-        display: flex;
-      }
-
-      /* The design's spacing, once there is room for it. */
-      @media (width >= 53rem) {
-        gap: var(--space-2xl);
-      }
-
-      & a {
-        display: inline-flex;
-        align-items: center;
-        min-height: var(--size-touch);
-        color: var(--text-main);
-        font-size: 0.9375rem;
-        font-weight: 600;
-        text-decoration: none;
-
-        &:hover {
-          color: var(--text-link-hover);
-          text-decoration: underline;
-        }
-      }
-    }
-  }
-</style>

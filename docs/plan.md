@@ -70,6 +70,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ## 2. Technical choices
 
+- **CSS:** follow the CSS rules in `spec.md` section 6.
 - **Exact versions**, with no ranges, a committed lockfile and a CI install that fails if they differ: `astro` 7.5.4, `@astrojs/cloudflare` 15.0.1, `cf` 1.4.0, `@astrojs/svelte` 9.1.7, `svelte` 5.63.0, `typescript` 6.0.3, `vitest` 5.1.2, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `@lhci/cli` 0.18.0. These are today's latest, except TypeScript: Astro's Svelte integration does not accept 7 yet. Node, pnpm, Docker images and GitHub Actions are pinned too.
 - **Hosting:** Cloudflare Workers. Astro's adapter no longer supports Pages, and now uses the `cf` tool and `cloudflare.config.ts` instead of Wrangler.
 - **Two Workers:** the site passes `/api/*` to the signup Worker over a private binding. The signup Worker has no public address, and previews work like production.
@@ -81,18 +82,18 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P1. Project, styles, fonts, CI
 
-- **Files:** `package.json`, `astro.config.mjs`, `tsconfig.json`, `src/styles/{reset,base,layout,components,utilities,tokens}.css`, `src/assets/fonts/`, `src/layouts/Base.astro`, a bare `src/pages/index.astro`, `.github/workflows/ci.yml`, test configs
+- **Files:** `package.json`, `astro.config.mjs`, `tsconfig.json`, `src/styles/{reset,base,layout,utilities,tokens}.css`, `src/styles/components/`, `src/assets/fonts/`, `src/layouts/Base.astro`, a bare `src/pages/index.astro`, `.github/workflows/ci.yml`, test configs
 - **Do:**
   1. Set up Astro, Svelte and TypeScript in strict mode, with the exact versions in section 2.
-  2. Declare the layers once. Turn the design palette into `--clr-*` and meaning variables, with sizes in `rem`.
+  2. Declare the layers once. Turn the design palette into `--clr-*` and meaning variables.
   3. Add Montserrat (600, 700) and Open Sans (400, 600, 700) as woff2, with licences.
   4. Run type check, tests and build on every pull request, with no secrets.
-- **Tests:** fonts load only from our own address; a style check fails on `--clr-*`, hex or `px` font sizes inside components.
+- **Tests:** fonts load only from our own address; the style check enforces the CSS rules in `spec.md` section 6.
 - **Covers:** A4 (fonts)
 
 ### P2. Header, menu, footer, 404
 
-- **Files:** `src/components/{TopBar,Header,Logo,Footer,Breadcrumb}.astro`, `src/components/MobileMenu.svelte`, `src/pages/404.astro`, `src/styles/components.css`
+- **Files:** `src/components/{TopBar,Header,Logo,Footer,Breadcrumb}.astro`, `src/components/MobileMenu.svelte`, `src/pages/404.astro`, `src/styles/components/` (one file per component)
 - **Do:**
   1. Build the top bar, header and footer, with the spec's address and the "Not an official City" line.
   2. Build the phone menu below 760px. Escape closes it and returns focus to the button.
@@ -102,7 +103,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P3. Landing page
 
-- **Files:** `src/pages/index.astro`, `src/components/{Hero,IssueCards,NextMeeting,About,Skyline}.astro`, `src/assets/art/*.svg`, `tests/design/`, `tests/visual/`
+- **Files:** `src/pages/index.astro`, `src/components/{Hero,IssueCards,NextMeeting,About,Skyline}.astro`, `src/styles/components/`, `src/assets/art/*.svg`, `tests/design/`, `tests/visual/`
 - **Do:**
   1. Build all sections with the design's text. The form is markup only and the meeting shows its fallback.
   2. Add both skylines, wide and phone, as SVG.
@@ -112,7 +113,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P4. Legal pages and quality checks
 
-- **Files:** `src/pages/{privacy,terms}.astro`, `src/content.config.ts`, `src/layouts/Legal.astro`, `public/` icons and link preview, `lighthouserc.json`, `tests/{a11y,privacy,placeholders}.spec.ts`
+- **Files:** `src/pages/{privacy,terms}.astro`, `src/content.config.ts`, `src/layouts/Legal.astro`, `src/styles/`, `public/` icons and link preview, `lighthouserc.json`, `tests/{a11y,privacy,placeholders}.spec.ts`
 - **Do:**
   1. Render `privacy.md` and `terms.md` without changing their text, with effective date and breadcrumbs.
   2. Add page titles, descriptions, icons and link preview.
@@ -133,7 +134,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P6. Next meeting date
 
-- **Files:** `src/lib/meeting.ts`, `src/components/MeetingDate.astro` (server island), `tests/fixtures/city-page.html`, `tests/unit/meeting.test.ts`
+- **Files:** `src/lib/meeting.ts`, `src/components/MeetingDate.astro` (server island), `src/styles/components/`, `tests/fixtures/city-page.html`, `tests/unit/meeting.test.ts`
 - **Do:**
   1. Write the parser. The City page puts the date inside a `<strong>` tag, so it reads text, not HTML.
   2. Fetch the page once per page open, with a 3 second limit, no cache and no retries. Tell browsers not to store the result.
@@ -144,7 +145,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P7. Signup form in the browser
 
-- **Files:** `src/components/SignupForm.svelte`, `src/lib/validation.ts`, `src/pages/{check-inbox,signup-problem}.astro`, unit and browser tests
+- **Files:** `src/components/SignupForm.svelte`, `src/styles/components/`, `src/lib/validation.ts`, `src/pages/{check-inbox,signup-problem}.astro`, unit and browser tests
 - **Do:**
   1. Write the shared validation rules.
   2. Build all eight states with the spec's exact wording, against a fake API.

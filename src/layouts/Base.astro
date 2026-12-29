@@ -18,13 +18,6 @@ const { title, nav = "home" } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <!--
-      The only place the layer order is declared. It is inline so that it comes
-      before every stylesheet, whatever order a page imports its components in.
-    -->
-    <style is:inline>
-      @layer reset, base, layout, components, utilities;
-    </style>
   </head>
   <body>
     <TopBar />

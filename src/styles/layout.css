@@ -17,14 +17,20 @@
     padding-inline: var(--gutter);
   }
 
+  /* The header's links, wide and in the phone menu. */
+  header nav a {
+    color: var(--text-main);
+    text-decoration: none;
+  }
+
   .surface-dark {
     --focus-ring: var(--focus-ring-on-dark);
 
     background: var(--surface-dark);
     color: var(--text-on-dark);
 
-    & a,
-    & a:hover {
+    /* This layer beats a:hover in base, so one rule covers both states. */
+    & a {
       color: var(--text-on-dark);
     }
   }
