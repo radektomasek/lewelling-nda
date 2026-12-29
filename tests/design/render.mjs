@@ -12,6 +12,10 @@ import { chromium } from "@playwright/test";
 const screens = [
   { design: "Main", image: "home-1280", width: 1280 },
   { design: "Main-Mobile", image: "home-390", width: 390 },
+  { design: "Privacy", image: "privacy-1280", width: 1280 },
+  { design: "Privacy-Mobile", image: "privacy-390", width: 390 },
+  { design: "Terms", image: "terms-1280", width: 1280 },
+  { design: "Terms-Mobile", image: "terms-390", width: 390 },
 ];
 
 // The idle form, with the meeting's fallback text.

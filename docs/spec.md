@@ -145,6 +145,7 @@ The browser and the Worker share `validation.ts`.
 - Colors, type and spacing come from the design system screen.
 - Spacing follows one scale, set as variables in `src/styles/tokens.css` and applied by element defaults and shared patterns: 1.5rem from a heading to its text, 1.25rem between paragraphs, and more between heading blocks, cards and sections. Phones are slightly tighter (1.25rem and 1rem). *(differs from the design, which is tighter)*
 - The skyline artwork is at most 1440px (90rem) wide and centered. Its ground continues across the full width of the page, and narrower screens show the art edge to edge. *(differs from the design, which stretches the art to any width)*
+- One page container, with the same maximum width and side padding, holds the top bar, header, page content and footer on every page, so they all start on the same left edge. Text on the legal and not-found pages is left-aligned in it, at about 70 characters a line. *(differs from the design, which centers the legal text in a narrower column)*
 - The meeting line wraps to as many rows as it needs, but its time, "6:30–8:00 PM", always stays together on one row.
 - Montserrat and Open Sans as `.woff2` files in the repo, with their licences.
 - SVG for logo and art. PNG only for the home-screen icon, link preview and email.

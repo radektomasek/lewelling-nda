@@ -61,6 +61,12 @@ describe("style check", () => {
     ["a { color: var(--clr-forest); }", "palette variable"],
     ["a { color: #1f4d3a; }", "hex colour"],
     ["a { border: 1px solid #FFF }", "hex colour"],
+    ["a { color: hsl(150 17% 14%); }", "raw colour function"],
+    ["a { color: HSLA(150, 17%, 14%, 0.5) }", "raw colour function"],
+    ["a { background: rgb(0 0 0 / 50%); }", "raw colour function"],
+    ["a { box-shadow: 0 0 1rem rgba(0, 0, 0, 0.2); }", "raw colour function"],
+    ["a { color: oklch(0.5 0.1 150); }", "raw colour function"],
+    ["a { color: color(display-p3 0 0 0); }", "raw colour function"],
     ["a { font-size: 14px; }", "px font size"],
     ["a { font: 600 14px/1.2 sans-serif; }", "px font size"],
   ])("fails on %s", (css, problem) => {
@@ -69,6 +75,11 @@ describe("style check", () => {
 
   test("passes meaning variables, rem and id selectors", () => {
     const css = "#add { color: var(--text-main); font-size: 1rem; }";
+    expect(styleProblems(css)).toEqual([]);
+  });
+
+  test("passes colours mixed from variables", () => {
+    const css = "a { color: color-mix(in srgb, var(--text-main), transparent) }";
     expect(styleProblems(css)).toEqual([]);
   });
 

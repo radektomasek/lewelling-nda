@@ -1,0 +1,38 @@
+---
+import { getEntry, render } from "astro:content";
+import Breadcrumb from "../components/Breadcrumb.astro";
+import Base from "./Base.astro";
+
+interface Props {
+  /** The file in src/content/legal, without ".md". */
+  id: string;
+  description: string;
+}
+
+const { id, description } = Astro.props;
+const entry = await getEntry("legal", id);
+if (!entry) throw new Error(`there is no legal text called ${id}`);
+
+const { title, effectiveDate } = entry.data;
+const { Content } = await render(entry);
+// A date without a time is midnight UTC; any other zone could show the day before.
+const shown = effectiveDate.toLocaleDateString("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+---
+
+<Base title={`${title} · Lewelling NDA`} description={description} nav="legal">
+  <main class="legal">
+    <div class="container content readable">
+      <Breadcrumb page={title} />
+      <h1>{title}</h1>
+      <p class="effective">
+        Effective date: <time datetime={effectiveDate.toISOString().slice(0, 10)}>{shown}</time>
+      </p>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </main>
+</Base>

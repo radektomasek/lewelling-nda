@@ -7,6 +7,8 @@ export function styleProblems(css: string): string[] {
     ["palette variable", /--clr-/],
     // A hex colour in a value, so that selectors such as #add are not flagged.
     ["hex colour", /:[^;{}]*#(?:[0-9a-f]{3,4}){1,2}\b(?=[^{}]*(?:;|\}|$))/i],
+    // Every way of writing a colour out; color-mix() of variables is fine.
+    ["raw colour function", /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i],
     ["px font size", /\bfont(?:-?size)?\s*:[^;{}]*\dpx/i],
   ];
   return rules.filter(([, pattern]) => pattern.test(code)).map(([name]) => name);

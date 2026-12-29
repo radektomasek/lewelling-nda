@@ -14,9 +14,11 @@
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test --project=chromium",
-    "test:visual": "sh tests/visual/docker.sh"
+    "test:visual": "sh tests/visual/docker.sh",
+    "lighthouse": "astro build && lhci collect && lhci assert"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/svelte": "9.1.7",
     "astro": "7.5.4",
     "svelte": "5.63.0"
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "svelte-check": "4.8.2",

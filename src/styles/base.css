@@ -89,6 +89,93 @@
     unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
   }
 
+  /*
+   * Stand-ins while a font is on its way: a font the device has, scaled to take
+   * the same room, so lines break in the same places and nothing jumps. The
+   * figures come from the font files, by the formula of the capsize project.
+   * Roboto is for Android, which has no Arial.
+   */
+  @font-face {
+    font-family: "Montserrat Fallback";
+    font-weight: 600;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+    size-adjust: 108.34%;
+    ascent-override: 89.35%;
+    descent-override: 23.17%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Montserrat Fallback";
+    font-weight: 700;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+    size-adjust: 110.42%;
+    ascent-override: 87.66%;
+    descent-override: 22.73%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Montserrat Fallback Roboto";
+    font-weight: 600 700;
+    src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+    size-adjust: 119.15%;
+    ascent-override: 81.24%;
+    descent-override: 21.07%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Open Sans Fallback";
+    font-weight: 400;
+    src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+    size-adjust: 105.15%;
+    ascent-override: 101.65%;
+    descent-override: 27.86%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Open Sans Fallback";
+    font-weight: 600;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+    size-adjust: 101.22%;
+    ascent-override: 105.6%;
+    descent-override: 28.94%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Open Sans Fallback";
+    font-weight: 700;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+    size-adjust: 104.78%;
+    ascent-override: 102.01%;
+    descent-override: 27.96%;
+    line-gap-override: 0%;
+  }
+
+  /* Capitals are wider than the average letter, so they need their own scale. */
+  @font-face {
+    font-family: "Open Sans Fallback Caps";
+    font-weight: 700;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+    size-adjust: 98.64%;
+    ascent-override: 108.36%;
+    descent-override: 29.7%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Open Sans Fallback Roboto";
+    font-weight: 400 700;
+    src: local("Roboto"), local("Roboto-Regular");
+    size-adjust: 105.38%;
+    ascent-override: 101.43%;
+    descent-override: 27.8%;
+    line-gap-override: 0%;
+  }
+
   body {
     background: var(--surface-page);
     color: var(--text-main);

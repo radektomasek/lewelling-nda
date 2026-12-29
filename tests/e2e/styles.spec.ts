@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { pages } from "./pages";
 
 /** Contrast between an element's text colour and the dark surface behind it. */
 function contrastOnSurface(link: Locator): Promise<number> {
@@ -46,7 +47,7 @@ test("the built CSS keeps -webkit-text-size-adjust", async ({ page, request }) =
 });
 
 test("no page has SVG markup in its HTML, and every icon has a shape", async ({ page }) => {
-  for (const path of ["/", "/404"]) {
+  for (const path of pages) {
     await page.goto(path);
     await expect(page.locator("svg"), path).toHaveCount(0);
     const masks = await page
@@ -59,7 +60,7 @@ test("no page has SVG markup in its HTML, and every icon has a shape", async ({ 
 
 // The first mention of a layer fixes its place, so a component's CSS that loads
 // before global.css would put the reset on top of the components.
-for (const path of ["/", "/404"]) {
+for (const path of pages) {
   test(`layers are first seen in the declared order on ${path}`, async ({ page }) => {
     await page.goto(path);
     // Read from the browser: the build may drop the @layer statement itself.

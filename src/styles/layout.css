@@ -10,11 +10,23 @@
     }
   }
 
+  /*
+   * The one page container: top bar, header, content and footer all start on
+   * its left edge. Never narrow or move it for one page.
+   */
   .container {
     width: 100%;
     max-width: var(--width-content);
     margin-inline: auto;
     padding-inline: var(--gutter);
+  }
+
+  /*
+   * Text kept to about 70 characters a line. It goes on a container, whose
+   * edges stay where they are: only what is inside stops early.
+   */
+  .readable > * {
+    max-width: var(--width-prose);
   }
 
   /* The header's links, wide and in the phone menu. */
@@ -95,7 +107,7 @@
 
   /* Small capitals above a heading, or standing in for one. */
   .eyebrow {
-    font-family: var(--font-body);
+    font-family: var(--font-caps);
     font-size: var(--text-eyebrow-size);
     font-weight: 700;
     line-height: var(--leading-body);

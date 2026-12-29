@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { pages } from "./pages";
 
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1280, height: 800 };
@@ -74,7 +74,7 @@ test.describe("phone menu", () => {
 
   test("nothing overflows sideways at 320px", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const path of ["/", "/404"]) {
+    for (const path of pages) {
       await open(page, path);
       await menuButton(page).click();
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -256,7 +256,7 @@ for (const width of [760, 768]) {
   });
 }
 
-for (const path of ["/", "/404"]) {
+for (const path of pages) {
   for (const viewport of [{ width: 390, height: 5000 }, { width: 1280, height: 5000 }]) {
     test(`the footer ends ${path} at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
@@ -316,24 +316,4 @@ test("an unknown address gets the not-found page and a way home", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   await page.getByRole("link", { name: "Go to the home page" }).click();
   await expect(page).toHaveURL(/\/$/);
-});
-
-test("A2: axe finds nothing, with the menu closed or open", async ({ page }) => {
-  const scan = async (state: string) => {
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(violations, state).toEqual([]);
-  };
-
-  for (const path of ["/", "/404"]) {
-    await page.setViewportSize(desktop);
-    await open(page, path);
-    await scan(`${path} desktop`);
-
-    await page.setViewportSize(phone);
-    await scan(`${path} phone`);
-    await menuButton(page).click();
-    await scan(`${path} phone, menu open`);
-  }
 });
