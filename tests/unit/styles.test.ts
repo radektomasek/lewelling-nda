@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { styleBlocks, styleProblems } from "./styles";
+import { inlineStyles, styleBlocks, styleProblems } from "./styles";
 
 const components = globSync("src/**/*.{astro,svelte}");
 const blocks = components.flatMap((file) =>
@@ -22,6 +22,25 @@ describe("style check", () => {
   test("passes meaning variables, rem and id selectors", () => {
     const css = "#add { color: var(--text-main); font-size: 1rem; }";
     expect(styleProblems(css)).toEqual([]);
+  });
+
+  test.each([
+    [`<a style="color: var(--clr-forest)">`, "palette variable"],
+    [`<a style='color: #1f4d3a'>`, "hex colour"],
+    [`<p style="margin: 0; font-size: 14px">`, "px font size"],
+    [`<a style={\`color: #fff; margin: \${gap}\`}>`, "hex colour"],
+    [`<a style={{ fontSize: "14px" }}>`, "px font size"],
+    [`<a style:color="var(--clr-gold)">`, "palette variable"],
+    [`<a style:font-size="14px">`, "px font size"],
+  ])("fails on the inline style in %s", (markup, problem) => {
+    expect(inlineStyles(markup).flatMap(styleProblems)).toContain(problem);
+  });
+
+  test("component inline styles are clean", () => {
+    for (const file of components) {
+      const styles = inlineStyles(readFileSync(file, "utf8"));
+      expect(styles.flatMap(styleProblems), file).toEqual([]);
+    }
   });
 
   test("shared component styles are clean", () => {

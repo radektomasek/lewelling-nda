@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const url = "http://localhost:4321";
+// Not 4321, so a running dev server does not block the tests.
+const port = 4331;
+const url = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -10,7 +12,7 @@ export default defineConfig({
   webServer: {
     // --ignore-lock keeps the server in the foreground. Without it, Astro moves
     // it to the background when a coding agent runs the tests.
-    command: "pnpm build && pnpm preview --port 4321 --ignore-lock",
+    command: `pnpm build && pnpm preview --port ${port} --ignore-lock`,
     url,
     reuseExistingServer: false,
   },
