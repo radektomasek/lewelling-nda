@@ -7,6 +7,7 @@ const blocks = components.flatMap((file) =>
   styleBlocks(readFileSync(file, "utf8")).map((css) => ({ file, css })),
 );
 const shared = "src/styles/components.css";
+const layerOrder = "@layer reset, base, layout, components, utilities;";
 
 describe("style check", () => {
   test.each([
@@ -48,7 +49,7 @@ describe("style check", () => {
   });
 
   test("component <style> blocks are clean and in the components layer", () => {
-    for (const { file, css } of blocks) {
+    for (const { file, css } of blocks.filter(({ css }) => css.trim() !== layerOrder)) {
       expect(styleProblems(css), file).toEqual([]);
       expect(css.trim(), file).toMatch(/^@layer components\s*\{/);
     }
@@ -59,7 +60,5 @@ test("the layer order is declared exactly once", () => {
   const declarations = globSync("src/**/*.{css,astro,svelte}").flatMap(
     (file) => readFileSync(file, "utf8").match(/@layer\s+[\w-]+\s*,[^;{]*;/g) ?? [],
   );
-  expect(declarations).toEqual([
-    "@layer reset, base, layout, components, utilities;",
-  ]);
+  expect(declarations).toEqual([layerOrder]);
 });

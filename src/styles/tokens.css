@@ -46,6 +46,10 @@
     --surface-success: var(--clr-leaf-tint);
     --surface-alert: var(--clr-error-tint);
 
+    --logo-tile: var(--clr-forest);
+    --logo-mark: var(--clr-cream);
+    --logo-accent: var(--clr-gold);
+
     --action-bg: var(--clr-forest);
     --action-bg-hover: var(--clr-forest-hover);
     --action-bg-disabled: var(--clr-sand);

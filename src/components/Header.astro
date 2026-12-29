@@ -1,0 +1,90 @@
+---
+import Logo from "./Logo.astro";
+import MobileMenu from "./MobileMenu.svelte";
+
+export interface Props {
+  /** "home" links to the landing page sections; "legal" is for the policy pages. */
+  nav?: "home" | "legal";
+}
+
+const { nav = "home" } = Astro.props;
+const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
+// On the landing page a bare #hash scrolls without loading the page again.
+const home = path === "/" ? "" : "/";
+
+const sections = [
+  { href: `${home}#inside`, label: "What’s in each issue" },
+  { href: `${home}#meeting`, label: "Next meeting" },
+  { href: `${home}#about`, label: "About us" },
+];
+
+const menu =
+  nav === "home"
+    ? [...sections, { href: `${home}#newsletter`, label: "Subscribe to the newsletter" }]
+    : [
+        { href: "/", label: "Home" },
+        { href: "/privacy", label: "Privacy Policy" },
+        { href: "/terms", label: "Terms of Use" },
+      ];
+---
+
+<header class="header container">
+  <Logo />
+  {
+    nav === "home" && (
+      <nav class="wide-nav" aria-label="Main">
+        {sections.map(({ href, label }) => (
+          <a href={href}>{label}</a>
+        ))}
+      </nav>
+    )
+  }
+  <MobileMenu client:load links={menu} current={path} />
+</header>
+
+<style>
+  @layer components {
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.625rem var(--space-xs);
+      padding-block: var(--space-sm);
+
+      @media (width >= 47.5rem) {
+        gap: var(--space-sm) var(--space-md);
+        padding-block: var(--space-lg);
+      }
+    }
+
+    .wide-nav {
+      display: none;
+      gap: var(--space-md);
+
+      @media (width >= 47.5rem) {
+        display: flex;
+      }
+
+      /* The design's spacing, once there is room for it. */
+      @media (width >= 53rem) {
+        gap: var(--space-2xl);
+      }
+
+      & a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--size-touch);
+        color: var(--text-main);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+          color: var(--text-link-hover);
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+</style>

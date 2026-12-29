@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found · Lewelling NDA">
+  <main class="not-found">
+    <div class="container content">
+      <h1>Page not found</h1>
+      <p>There is nothing at this address.</p>
+      <p><a href="/">Go to the home page</a></p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  @layer components {
+    .not-found {
+      border-top: 0.0625rem solid var(--border-card);
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-width: var(--width-prose);
+      padding-block: var(--space-4xl) var(--space-6xl);
+    }
+
+    h1 {
+      font-size: var(--text-page-title);
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--size-touch);
+      font-weight: 600;
+    }
+  }
+</style>

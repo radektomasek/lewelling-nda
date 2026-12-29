@@ -1,4 +1,15 @@
 @layer layout {
+  /* On a short page the footer still sits at the bottom of the window. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+
+    & > footer {
+      margin-top: auto;
+    }
+  }
+
   .container {
     width: 100%;
     max-width: var(--width-content);

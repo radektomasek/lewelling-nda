@@ -1,6 +1,4 @@
-/* The only place the layer order is declared. */
-@layer reset, base, layout, components, utilities;
-
+/* The layer order is declared in layouts/Base.astro. */
 @import "./tokens.css";
 @import "./reset.css";
 @import "./base.css";

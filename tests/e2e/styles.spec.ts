@@ -21,17 +21,9 @@ function contrastOnSurface(link: Locator): Promise<number> {
 
 test("links on a dark surface use the light text colour, at 4.5:1", async ({ page }) => {
   await page.goto("/");
-  // No page has a dark surface until P2, so add one to try the shared styles.
-  await page.evaluate(() => {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<div class="surface-dark"><p>Text</p><a href="#top">Link</a></div>',
-    );
-  });
-  const link = page.locator(".surface-dark a");
-  const textColor = await page
-    .locator(".surface-dark p")
-    .evaluate((element) => getComputedStyle(element).color);
+  const footer = page.locator("footer");
+  const link = footer.getByRole("link", { name: "Privacy Policy" });
+  const textColor = await footer.evaluate((element) => getComputedStyle(element).color);
 
   for (const state of ["rest", "hover"]) {
     if (state === "hover") await link.hover();
@@ -52,3 +44,27 @@ test("the built CSS keeps -webkit-text-size-adjust", async ({ page, request }) =
   );
   expect([...inline, ...files].join("\n")).toContain("-webkit-text-size-adjust:");
 });
+
+// The first mention of a layer fixes its place, so a component's CSS that loads
+// before global.css would put the reset on top of the components.
+for (const path of ["/", "/404"]) {
+  test(`layers are first seen in the declared order on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    // Read from the browser: the build may drop the @layer statement itself.
+    const seen = await page.evaluate(() =>
+      [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .flatMap((rule) => {
+          if (rule instanceof CSSLayerStatementRule) return [...rule.nameList];
+          return rule instanceof CSSLayerBlockRule ? [rule.name] : [];
+        }),
+    );
+    expect([...new Set(seen)]).toEqual([
+      "reset",
+      "base",
+      "layout",
+      "components",
+      "utilities",
+    ]);
+  });
+}

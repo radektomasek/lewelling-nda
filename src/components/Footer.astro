@@ -1,0 +1,115 @@
+---
+// The year the site was built.
+const year = new Date().getFullYear();
+---
+
+<footer id="contact" class="footer surface-dark">
+  <div class="container columns">
+    <div class="about">
+      <p class="name">
+        <span class="short-name">Lewelling</span>{" "}
+        <span class="descriptor">Neighborhood District Association</span>
+      </p>
+      <p>10501 SE Main St., Milwaukie, OR 97222</p>
+      <p class="email">
+        <a href="mailto:hello@lewellingmilwaukie.org">hello@lewellingmilwaukie.org</a>
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Use</a>
+      <a href="https://www.milwaukieoregon.gov">City of Milwaukie</a>
+    </nav>
+  </div>
+  <div class="container closing">
+    <div class="small-print">
+      <p>Run by neighborhood volunteers. Not an official City of Milwaukie website.</p>
+      <p>© {year} Lewelling Neighborhood District Association · Milwaukie, Oregon</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    .footer {
+      font-size: var(--text-label);
+    }
+
+    .columns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2xl);
+      padding-block: var(--space-3xl) var(--space-xl);
+
+      @media (width >= 47.5rem) {
+        padding-block: var(--space-4xl) 1.75rem;
+      }
+    }
+
+    .about {
+      flex: 1 1 20rem;
+      min-width: 0;
+    }
+
+    .name {
+      margin-bottom: 0.875rem;
+    }
+
+    .short-name {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .descriptor {
+      display: block;
+      margin-top: 0.125rem;
+      color: var(--text-on-dark-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .email {
+      margin-top: 0.625rem;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      @media (width >= 47.5rem) {
+        width: auto;
+      }
+
+      & a {
+        display: flex;
+        align-items: center;
+        min-height: var(--size-touch);
+
+        @media (width >= 47.5rem) {
+          min-height: 2rem;
+        }
+      }
+    }
+
+    .closing {
+      padding-bottom: 1.75rem;
+    }
+
+    .small-print {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      padding-top: var(--space-lg);
+      border-top: 0.0625rem solid var(--border-on-dark);
+      color: var(--text-on-dark-secondary);
+      font-size: var(--text-fine);
+    }
+  }
+</style>

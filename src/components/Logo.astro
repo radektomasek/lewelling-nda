@@ -1,0 +1,93 @@
+---
+---
+
+<a class="logo" href="/">
+  <svg viewBox="0 0 44 44" aria-hidden="true">
+    <rect class="tile" width="44" height="44" rx="11"></rect>
+    <path class="mark" d="M15 11v20h15"></path>
+    <circle class="accent" cx="31" cy="14" r="3"></circle>
+  </svg>
+  <span class="words">
+    <span class="name">Lewelling</span>{" "}
+    <span class="descriptor">Neighborhood District Association</span>
+  </span>
+</a>
+
+<style>
+  @layer components {
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      color: var(--text-main);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--text-main);
+      }
+
+      @media (width >= 47.5rem) {
+        gap: 0.875rem;
+      }
+    }
+
+    svg {
+      flex: none;
+      width: 2.375rem;
+      height: 2.375rem;
+
+      @media (width >= 47.5rem) {
+        width: 2.75rem;
+        height: 2.75rem;
+      }
+    }
+
+    .tile {
+      fill: var(--logo-tile);
+    }
+
+    .mark {
+      fill: none;
+      stroke: var(--logo-mark);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .accent {
+      fill: var(--logo-accent);
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .name {
+      font-family: var(--font-heading);
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+
+      @media (width >= 47.5rem) {
+        font-size: 1.75rem;
+      }
+    }
+
+    .descriptor {
+      margin-top: 0.3125rem;
+      color: var(--text-muted);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+
+      @media (width >= 47.5rem) {
+        font-size: 0.6875rem;
+        letter-spacing: 0.1em;
+      }
+    }
+  }
+</style>

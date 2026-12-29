@@ -1,0 +1,45 @@
+---
+export interface Props {
+  /** Name of the current page. */
+  page: string;
+}
+
+const { page } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li class="separator" aria-hidden="true">/</li>
+    <li class="current" aria-current="page">{page}</li>
+  </ol>
+</nav>
+
+<style>
+  @layer components {
+    ol {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-label);
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--size-touch);
+      font-weight: 600;
+
+      @media (width >= 47.5rem) {
+        min-height: 2rem;
+      }
+    }
+
+    .separator,
+    .current {
+      color: var(--text-muted);
+    }
+  }
+</style>

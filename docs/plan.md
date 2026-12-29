@@ -117,7 +117,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   1. Render `privacy.md` and `terms.md` without changing their text, with effective date and breadcrumbs.
   2. Add page titles, descriptions, icons and link preview.
   3. Turn on accessibility, Lighthouse, cookie and placeholder checks for every page.
-- **Tests:** axe on all pages at both widths; Lighthouse 95 or higher on mobile; no cookies; no `[...]` or "Draft for review" in the build.
+- **Tests:** axe on all pages at both widths; Lighthouse 95 or higher on mobile; no cookies; no `[...]` or "Draft for review" in the build. Breadcrumbs and the legal header (no desktop links; Home, Privacy and Terms in the phone menu) need their own tests.
 - **Covers:** A1, A2, A3, A4, L1 for the static pages. **The static site is complete here.**
 
 ### P5. Preview on Cloudflare
