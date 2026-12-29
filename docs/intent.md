@@ -1,6 +1,6 @@
 # Intent: lewellingmilwaukie.org, phase 1
 
-Status: **draft for co-chair review** · Date: 2026-12-28
+Status: **approved** · Date: 2026-12-28
 
 ## What we want
 
@@ -50,7 +50,7 @@ Phase 1 should make later phases easier, without building anything for them in a
 - Fonts served from our own site; artwork in SVG
 - Fly.io for listmonk and Postgres; SMTP2GO for sending
 - Run by volunteers. It must not look like an official City site.
-- Expected cost: about $6 to $8 a month plus the domain (estimate)
+- Expected cost: about $17 a month plus the domain (estimate: Fly.io $7.70, Plausible $9)
 
 ## Success
 
