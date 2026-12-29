@@ -88,12 +88,13 @@ describe("style check", () => {
   });
 });
 
-test("the ground beside the skyline is the artwork's own color", () => {
-  const token = read("src/styles/tokens.css").match(/--clr-leaf:\s*hsl\(([^)]+)\)/)?.[1];
+test("the skyline artwork draws no ground of its own", () => {
+  // The stylesheet draws it. A second copy in the art would leave a step where
+  // the two edges round differently.
   for (const size of ["wide", "phone"]) {
     const art = read(`src/assets/art/skyline-${size}.svg`);
-    const ground = art.match(/y="200" width="\d+" height="14" fill="hsl\(([^)]+)\)"/)?.[1];
-    expect(ground?.replaceAll(",", ""), size).toBe(token);
+    expect(art, size).not.toContain('y="200" width=');
+    expect(art, size).toContain('viewBox="0 0');
   }
 });
 

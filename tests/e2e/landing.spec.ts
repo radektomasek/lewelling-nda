@@ -167,33 +167,70 @@ async function column(page: Page, x: number, bottom: number): Promise<string[]> 
   }, shot.toString("base64"));
 }
 
-for (const scale of [1, 1.25, 2]) {
+/** Odd widths leave the art starting halfway through a pixel. */
+const wideScreens = [1920, 1525, 1603, 2560];
+
+for (const scale of [1, 1.25, 1.5, 2]) {
   test.describe(`at ${scale}x pixels`, () => {
     test.use({ deviceScaleFactor: scale, viewport: { width: 1920, height: 900 } });
 
-    test("the ground runs on past the art without a seam", async ({ page }) => {
-      await page.goto("/");
-      const art = page.locator(".skyline img");
-      await art.scrollIntoViewIfNeeded();
-      await art.evaluate((img: HTMLImageElement) => img.decode());
-      const box = await art.evaluate((img) => {
-        const { left, right, bottom } = img.getBoundingClientRect();
-        return { left, right, bottom: bottom + scrollY };
-      });
-      // The art is bare ground and sky at its own edges, down low.
-      const outside = await column(page, box.left - 40, box.bottom);
-      for (const x of [box.left - 1, box.left, box.left + 1, box.right - 1, box.right]) {
-        const colors = await column(page, x, box.bottom);
-        expect(colors.length).toBe(outside.length);
-        // The browser rounds the art and the CSS color a shade differently. A
-        // seam or a step in the ground would be far more than this.
-        const apart = colors.flatMap((color, row) => {
-          const other = outside[row]?.split(",").map(Number) ?? [];
-          return color.split(",").map((value, i) => Math.abs(Number(value) - (other[i] ?? 0)));
+    for (const width of wideScreens) {
+      test(`the ground runs on past the art without a seam at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+        const art = page.locator(".skyline img");
+        await art.scrollIntoViewIfNeeded();
+        await art.evaluate((img: HTMLImageElement) => img.decode());
+        const box = await art.evaluate((img) => {
+          const { left, right, bottom } = img.getBoundingClientRect();
+          return { left, right, bottom: bottom + scrollY };
         });
-        expect(Math.max(...apart), `at ${x}px`).toBeLessThanOrEqual(8);
-      }
-    });
+        // The art is bare ground and sky at its own edges, down low.
+        const outside = await column(page, box.left - 40, box.bottom);
+        for (const x of [box.left - 1, box.left, box.left + 1, box.right - 1, box.right]) {
+          const colors = await column(page, x, box.bottom);
+          expect(colors.length).toBe(outside.length);
+          // The browser rounds the art and the CSS color a shade differently. A
+          // seam or a step in the ground would be far more than this.
+          const apart = colors.flatMap((color, row) => {
+            const other = outside[row]?.split(",").map(Number) ?? [];
+            return color.split(",").map((value, i) => Math.abs(Number(value) - (other[i] ?? 0)));
+          });
+          expect(Math.max(...apart), `at ${x}px`).toBeLessThanOrEqual(8);
+        }
+      });
+    }
+
+    // Narrow enough to fill the page, and wider than the art.
+    for (const width of [1000, 1280, 1920]) {
+      test(`no sky shows under the buildings at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+        const art = page.locator(".skyline img");
+        await art.scrollIntoViewIfNeeded();
+        await art.evaluate((img: HTMLImageElement) => img.decode());
+        const box = await art.evaluate((img) => {
+          const { left, width, bottom } = img.getBoundingClientRect();
+          return { left, width, bottom: bottom + scrollY };
+        });
+        // A plain stretch of City Hall's wall, 934 units along the wide art.
+        const colors = await column(page, box.left + (box.width * 934) / 1200, box.bottom);
+        const rgb = colors.map((color) => color.split(",").map(Number));
+        const wall = rgb[0] ?? [];
+        // 8px above the foot of the art, in the middle of the ground.
+        const inGround = Math.round((rgb.length * 22) / 34);
+        const ground = rgb[inGround] ?? [];
+        expect(wall[0], "the column starts on brick").toBeGreaterThan((wall[1] ?? 0) + 50);
+        // From wall to ground there are only the two and mixes of them.
+        rgb.slice(0, inGround).forEach((color, row) => {
+          color.forEach((value, i) => {
+            const [low, high] = [wall[i] ?? 0, ground[i] ?? 0].sort((a, b) => a - b);
+            expect(value, `row ${row}`).toBeGreaterThanOrEqual((low ?? 0) - 2);
+            expect(value, `row ${row}`).toBeLessThanOrEqual((high ?? 0) + 2);
+          });
+        });
+      });
+    }
   });
 }
 

@@ -1,12 +1,14 @@
 @layer components {
   .skyline {
     /*
-     * The ground is the bottom 14 of the artwork's 214 units, at both sizes.
-     * Painting it on the full-width box as well continues it past the art.
+     * The ground is drawn here only, never in the artwork, so it has one edge
+     * across the whole page. The art stands on it: the bottom 14 of its 214
+     * units. The extra 1px lies behind the art, so no sliver of sky can show
+     * under the buildings however the two are rounded to screen pixels.
      */
     background: linear-gradient(
       to top,
-      var(--surface-ground) calc(100% * 14 / 214),
+      var(--surface-ground) calc(100% * 14 / 214 + 0.0625rem),
       transparent 0
     );
 
