@@ -1,32 +1,29 @@
-/** Returns the rules a piece of component CSS breaks. */
+const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Returns the rules a stylesheet breaks. */
 export function styleProblems(css: string): string[] {
-  const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const code = withoutComments(css);
   const rules: [string, RegExp][] = [
     ["palette variable", /--clr-/],
     // A hex colour in a value, so that selectors such as #add are not flagged.
     ["hex colour", /:[^;{}]*#(?:[0-9a-f]{3,4}){1,2}\b(?=[^{}]*(?:;|\}|$))/i],
-    ["px font size", /\bfont(?:-?size)?["']?\s*:[^;{}]*\dpx/i],
+    ["px font size", /\bfont(?:-?size)?\s*:[^;{}]*\dpx/i],
   ];
   return rules.filter(([, pattern]) => pattern.test(code)).map(([name]) => name);
 }
 
-/** The contents of every <style> block in an .astro or .svelte file. */
-export function styleBlocks(source: string): string[] {
-  return [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(
-    (match) => match[1] ?? "",
-  );
+/** The media queries in a stylesheet that are sized in rem or em. */
+export function relativeMediaQueries(css: string): string[] {
+  const queries = withoutComments(css).match(/@(?:media|custom-media)[^{;]*/g) ?? [];
+  return queries.map((query) => query.trim()).filter((query) => /[\d.]r?em\b/i.test(query));
 }
 
 /**
- * The contents of every inline style in an .astro or .svelte file: style="...",
- * style={...} and Svelte's style:property="..." (returned as a declaration).
+ * The styling an .astro or .svelte file holds itself: <style> blocks, style
+ * attributes and Svelte's style: directives. All CSS belongs in src/styles.
  */
-export function inlineStyles(source: string): string[] {
-  const attribute =
-    /\sstyle(?::([\w-]+)(?:\|important)?)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\})/g;
-  return [...source.matchAll(attribute)].map((match) => {
-    const [, property, double, single, braces] = match;
-    const value = double ?? single ?? braces ?? "";
-    return property ? `${property}: ${value}` : value;
-  });
+export function ownStyles(source: string): string[] {
+  return (
+    source.match(/<style\b|\sstyle\s*=|\sstyle:[\w-]+|\{\s*style\s*\}/gi) ?? []
+  ).map((found) => found.trim());
 }

@@ -1,9 +1,18 @@
-/* The only place the layer order is declared. */
+/*
+ * The one place the layer order is declared. Every stylesheet of the site is
+ * imported here, so components need no <style> blocks.
+ */
 @layer reset, base, layout, components, utilities;
 
-@import "./tokens.css";
 @import "./reset.css";
+@import "./tokens.css";
 @import "./base.css";
 @import "./layout.css";
-@import "./components.css";
+@import "./components/breadcrumb.css";
+@import "./components/footer.css";
+@import "./components/header.css";
+@import "./components/logo.css";
+@import "./components/mobile-menu.css";
+@import "./components/not-found.css";
+@import "./components/top-bar.css";
 @import "./utilities.css";

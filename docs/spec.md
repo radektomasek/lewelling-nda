@@ -127,10 +127,15 @@ The browser and the Worker share `validation.ts`.
 
 ## 6. Look and code
 
-- CSS layers, declared once: `reset, base, layout, components, utilities`. Component styles sit in `components`.
-- Palette variables (`--clr-*`) feed meaning variables (`--text-main`); components use only the latter.
+- CSS lives only in src/styles. No `<style>` blocks or style attributes in .astro or .svelte files.
+- Layers, declared once: reset, base, layout, components, utilities.
+- Before adding a rule, reuse an element default, shared pattern or utility. New component rules go in `src/styles/components/<name>.css`, in the components layer.
+- Components use meaning variables only, never palette variables or raw colors. Colors in HSL, sizes in rem, native nesting.
+- Media queries use px; the main breakpoint is 760px.
+- No CSS framework.
+- The style check in CI enforces these. Never weaken or skip it to make a change pass; ask first.
+- Palette variables (`--clr-*`) feed meaning variables (`--text-main`).
 - The focus ring is forest green on light and gold backgrounds, and gold only on dark green. Input borders are slightly darker than in the design. Both reach 3:1 contrast.
-- Colors in HSL, sizes in `rem`, native nesting, main breakpoint 760px *(proposed, from the CSS sample)*.
 - Colors, type and spacing come from the design system screen.
 - Montserrat and Open Sans as `.woff2` files in the repo, with their licences.
 - SVG for logo and art. PNG only for the home-screen icon, link preview and email.

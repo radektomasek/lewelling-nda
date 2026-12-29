@@ -7,4 +7,17 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* Shown only below, or only from, the 760px breakpoint. */
+  .phone-only {
+    @media (width >= 760px) {
+      display: none;
+    }
+  }
+
+  .desktop-only {
+    @media (width < 760px) {
+      display: none;
+    }
+  }
 }

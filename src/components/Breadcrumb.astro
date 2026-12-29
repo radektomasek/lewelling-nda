@@ -1,0 +1,16 @@
+---
+export interface Props {
+  /** Name of the current page. */
+  page: string;
+}
+
+const { page } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li class="separator" aria-hidden="true">/</li>
+    <li class="current" aria-current="page">{page}</li>
+  </ol>
+</nav>
