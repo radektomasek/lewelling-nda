@@ -11,7 +11,7 @@
 
   /* Hidden only where the logo and a labeled menu button do not fit on one row. */
   .visually-hidden-narrow {
-    @media (width >= 375px) {
+    @media (width >= 400px) {
       all: revert-layer;
     }
   }

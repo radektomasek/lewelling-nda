@@ -86,9 +86,10 @@ test.describe("phone menu", () => {
 for (const { width, label } of [
   { width: 320, label: false },
   { width: 360, label: false },
+  { width: 375, label: false },
+  { width: 390, label: false },
   // The narrowest width with the label.
-  { width: 375, label: true },
-  { width: 390, label: true },
+  { width: 400, label: true },
 ]) {
   test(`the phone header is one row at ${width}px, ${label ? "with" : "without"} the label`, async ({
     page,
@@ -100,7 +101,7 @@ for (const { width, label } of [
     for (const name of ["Menu", "Close"]) {
       await expect(button).toHaveAccessibleName(name);
       const text = await button.getByText(name, { exact: true }).boundingBox();
-      const words = await page.locator(".logo .words").boundingBox();
+      const words = await page.locator(".logo .wordmark").boundingBox();
       const logo = await page.locator(".logo").boundingBox();
       const box = await button.boundingBox();
       if (!text || !words || !logo || !box) throw new Error("the header is not shown");
@@ -243,7 +244,7 @@ test.describe("without JavaScript", () => {
   });
 });
 
-for (const width of [760, 768]) {
+for (const width of [760, 768, 900, 1280]) {
   test(`the header stays on one line at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
@@ -253,6 +254,56 @@ for (const width of [760, 768]) {
     // Beside the logo, not below it, with room for a 15px scrollbar.
     expect(nav.y).toBeLessThan(logo.y + logo.height);
     expect(nav.x - (logo.x + logo.width)).toBeGreaterThanOrEqual(15);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+for (const { width, name, town, gap, rows } of [
+  { width: 320, name: 19, town: 14, gap: 6, rows: 2 },
+  { width: 390, name: 22, town: 16, gap: 6, rows: 1 },
+  { width: 760, name: 28, town: 21, gap: 9, rows: 1 },
+  { width: 900, name: 28, town: 21, gap: 9, rows: 1 },
+  { width: 1280, name: 28, town: 21, gap: 9, rows: 1 },
+]) {
+  test(`the wordmark has its sizes and fits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    await page.evaluate(() => document.fonts.ready);
+    for (const place of ["header", "footer"]) {
+      const found = await page.locator(`${place} .wordmark`).evaluate((wordmark) => {
+        const part = (selector: string) => wordmark.querySelector(selector) as Element;
+        const size = (selector: string) =>
+          parseFloat(getComputedStyle(part(selector)).fontSize);
+        const line = getComputedStyle(part(".name"), "::after");
+        const descriptor = part(".descriptor");
+        return {
+          name: size(".name"),
+          town: size(".town"),
+          before: parseFloat(line.marginInlineStart),
+          after: parseFloat(getComputedStyle(part(".names")).columnGap),
+          divider: parseFloat(line.borderInlineStartWidth),
+          dividerHeight: parseFloat(line.height),
+          descriptor: size(".descriptor"),
+          rows: Math.round(
+            descriptor.getBoundingClientRect().height /
+              parseFloat(getComputedStyle(descriptor).lineHeight),
+          ),
+          fits: part(".names").scrollWidth <= part(".names").clientWidth,
+        };
+      });
+      expect(found, place).toMatchObject({
+        name,
+        town,
+        before: gap,
+        after: gap,
+        divider: 2,
+        // Only the header, beside the menu button, is too narrow for one line.
+        rows: place === "header" ? rows : 1,
+        fits: true,
+      });
+      expect(found.dividerHeight, place).toBeCloseTo(name * 0.8, 0);
+      expect(found.descriptor, place).toBeGreaterThanOrEqual(9);
+    }
   });
 }
 
@@ -281,7 +332,10 @@ for (const path of pages) {
 test("the header links home and to the City", async ({ page }) => {
   await page.goto("/404");
   await expect(
-    page.getByRole("link", { name: /^Lewelling Neighborhood District/ }),
+    page.getByRole("link", {
+      name: "Lewelling Milwaukie Neighborhood District Association",
+      exact: true,
+    }),
   ).toHaveAttribute("href", "/");
   await expect(
     page.locator(".top-bar").getByRole("link", { name: "City of Milwaukie" }),
@@ -292,7 +346,7 @@ test("the footer says what the spec says", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await expect(footer.locator("p")).toHaveText([
-    "Lewelling Neighborhood District Association",
+    "Lewelling Milwaukie Neighborhood District Association",
     "10501 SE Main St., Milwaukie, OR 97222",
     "hello@lewellingmilwaukie.org",
     "Run by neighborhood volunteers. Not an official City of Milwaukie website.",

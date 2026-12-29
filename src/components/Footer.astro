@@ -1,4 +1,6 @@
 ---
+import Wordmark from "./Wordmark.astro";
+
 // The year the site was built.
 const year = new Date().getFullYear();
 ---
@@ -6,10 +8,7 @@ const year = new Date().getFullYear();
 <footer id="contact" class="footer surface-dark">
   <div class="container columns split">
     <div class="about lines">
-      <p class="name">
-        <span class="short-name">Lewelling</span>{" "}
-        <span class="descriptor">Neighborhood District Association</span>
-      </p>
+      <p><Wordmark /></p>
       <p>10501 SE Main St., Milwaukie, OR 97222</p>
       <p class="email">
         <a href="mailto:hello@lewellingmilwaukie.org">hello@lewellingmilwaukie.org</a>

@@ -26,11 +26,13 @@ This is phase 1 of a wider NDA platform. To leave room for it:
 
 **Header:** logo and a link to <https://www.milwaukieoregon.gov>. Navigation: What's in each issue, Next meeting, About us. On phones this is a menu (design: Menu mobile). Legal pages show breadcrumbs.
 
-Where the logo and the labeled Menu button don't fit on one row (under 375px), the button shows only its icon, on the same row as the logo. It is still called "Menu" for screen readers and is at least 44px. Everything fits at 320px, where the logo's subtitle wraps. *(differs from the design, which always shows the label)*
+**Wordmark:** the header and footer show one wordmark: "Lewelling", a short gold divider and a lighter, smaller "Milwaukie", with "Neighborhood District Association" underneath. The header puts the icon before it; the footer has no icon and uses its light text colors. Screen readers hear "Lewelling Milwaukie Neighborhood District Association". Its sizes are in `docs/design/logo-milwaukie.md`. *(differs from the design, which has "Lewelling" alone)*
+
+Where the logo and the labeled Menu button don't fit on one row (under 400px), the button shows only its icon, on the same row as the logo. It is still called "Menu" for screen readers and is at least 44px. Everything fits at 320px, where the logo's subtitle wraps. *(differs from the design, which always shows the label)*
 
 **Footer:**
 
-> Lewelling Neighborhood District Association
+> Lewelling Milwaukie Neighborhood District Association *(the wordmark)*
 > 10501 SE Main St., Milwaukie, OR 97222
 > hello@lewellingmilwaukie.org
 
