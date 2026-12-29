@@ -30,3 +30,13 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # Builds the site, then runs the browser tests against it.
       - run: pnpm test:e2e
+
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # In a pinned image, so that fonts are drawn the same way every time.
+      - run: sh tests/visual/docker.sh

@@ -20,6 +20,7 @@ Astro (static, server island for the meeting date), Svelte + TypeScript for the 
 - Before adding a rule, reuse an element default, shared pattern or utility. New component rules go in `src/styles/components/<name>.css`, in the components layer.
 - Components use meaning variables only, never palette variables or raw colors. Colors in HSL, sizes in rem, native nesting.
 - Media queries use px; the main breakpoint is 760px.
+- No SVG markup in .astro or .svelte files. Artwork is an .svg file in `src/assets`: `<img>` with width, height and suitable alt text for the logo and skylines, a CSS mask (`.icon`) for small icons that follow the text color. Never use Astro's SVG component import; it puts the markup back into the HTML.
 - No CSS framework.
 - The style check in CI enforces these. Never weaken or skip it to make a change pass; ask first.
 - Fonts self-hosted as woff2. Art in SVG.

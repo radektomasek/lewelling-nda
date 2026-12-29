@@ -1,0 +1,20 @@
+@layer components {
+  .skyline {
+    /*
+     * The ground is the bottom 14 of the artwork's 214 units, at both sizes.
+     * Painting it on the full-width box as well continues it past the art.
+     */
+    background: linear-gradient(
+      to top,
+      var(--surface-ground) calc(100% * 14 / 214),
+      transparent 0
+    );
+
+    & img {
+      width: 100%;
+      max-width: var(--width-art);
+      height: auto;
+      margin-inline: auto;
+    }
+  }
+}

@@ -45,6 +45,18 @@ test("the built CSS keeps -webkit-text-size-adjust", async ({ page, request }) =
   expect([...inline, ...files].join("\n")).toContain("-webkit-text-size-adjust:");
 });
 
+test("no page has SVG markup in its HTML, and every icon has a shape", async ({ page }) => {
+  for (const path of ["/", "/404"]) {
+    await page.goto(path);
+    await expect(page.locator("svg"), path).toHaveCount(0);
+    const masks = await page
+      .locator(".icon")
+      .evaluateAll((icons) => icons.map((icon) => getComputedStyle(icon).maskImage));
+    expect(masks.length, path).toBeGreaterThan(0);
+    for (const mask of masks) expect(mask, path).toMatch(/^url\(/);
+  }
+});
+
 // The first mention of a layer fixes its place, so a component's CSS that loads
 // before global.css would put the reset on top of the components.
 for (const path of ["/", "/404"]) {

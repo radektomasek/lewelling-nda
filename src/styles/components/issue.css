@@ -1,0 +1,36 @@
+@layer components {
+  .issue {
+    & .tile {
+      display: block;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-control);
+      background: var(--icon-tile);
+      color: var(--icon-line);
+
+      & + * {
+        margin-block-start: var(--flow-text);
+      }
+    }
+
+    & .icon {
+      height: 100%;
+    }
+
+    & .recaps {
+      mask-image: url("../../assets/icons/recaps.svg");
+    }
+
+    & .calendar {
+      mask-image: url("../../assets/icons/calendar.svg");
+    }
+
+    & .heart {
+      mask-image: url("../../assets/icons/heart.svg");
+    }
+
+    & p {
+      color: var(--text-secondary);
+    }
+  }
+}

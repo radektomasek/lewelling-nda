@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ownStyles, relativeMediaQueries, styleProblems } from "./styles";
+import { inlineSvg, ownStyles, relativeMediaQueries, styleProblems } from "./styles";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const sources = globSync("src/**/*.{astro,svelte}");
@@ -30,6 +30,12 @@ describe("style check", () => {
   test("no component has a <style> block or a style attribute", () => {
     expect(sources.length).toBeGreaterThan(0);
     for (const file of sources) expect(ownStyles(read(file)), file).toEqual([]);
+  });
+
+  test("no component has SVG markup", () => {
+    expect(inlineSvg('<svg viewBox="0 0 24 24">')).not.toEqual([]);
+    expect(inlineSvg('<img src="logo.svg" alt="" />')).toEqual([]);
+    for (const file of sources) expect(inlineSvg(read(file)), file).toEqual([]);
   });
 
   test.each([
@@ -80,6 +86,15 @@ describe("style check", () => {
       expect(global, file).toContain(`@import "./components/${basename(file)}";`);
     }
   });
+});
+
+test("the ground beside the skyline is the artwork's own color", () => {
+  const token = read("src/styles/tokens.css").match(/--clr-leaf:\s*hsl\(([^)]+)\)/)?.[1];
+  for (const size of ["wide", "phone"]) {
+    const art = read(`src/assets/art/skyline-${size}.svg`);
+    const ground = art.match(/y="200" width="\d+" height="14" fill="hsl\(([^)]+)\)"/)?.[1];
+    expect(ground?.replaceAll(",", ""), size).toBe(token);
+  }
 });
 
 test("the layer order is declared exactly once", () => {

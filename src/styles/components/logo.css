@@ -10,7 +10,12 @@
       gap: 0.875rem;
     }
 
-    & svg {
+    /* Beside the icon-only menu button, on one row down to 320px. */
+    @media (width < 375px) {
+      max-width: calc(100% - var(--size-touch) - var(--space-xs));
+    }
+
+    & img {
       flex: none;
       width: 2.375rem;
       height: 2.375rem;
@@ -19,22 +24,6 @@
         width: 2.75rem;
         height: 2.75rem;
       }
-    }
-
-    & .tile {
-      fill: var(--logo-tile);
-    }
-
-    & .mark {
-      fill: none;
-      stroke: var(--logo-mark);
-      stroke-width: 4;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    & .accent {
-      fill: var(--logo-accent);
     }
 
     & .words {
@@ -55,13 +44,17 @@
     }
 
     & .descriptor {
-      margin-top: 0.3125rem;
+      margin-top: var(--space-2xs);
       color: var(--text-muted);
       font-size: 0.5625rem;
       font-weight: 700;
       letter-spacing: 0.02em;
       text-transform: uppercase;
       white-space: nowrap;
+
+      @media (width < 375px) {
+        white-space: normal;
+      }
 
       @media (width >= 760px) {
         font-size: 0.6875rem;

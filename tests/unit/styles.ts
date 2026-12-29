@@ -18,6 +18,11 @@ export function relativeMediaQueries(css: string): string[] {
   return queries.map((query) => query.trim()).filter((query) => /[\d.]r?em\b/i.test(query));
 }
 
+/** SVG markup in an .astro or .svelte file. Artwork belongs in src/assets. */
+export function inlineSvg(source: string): string[] {
+  return source.match(/<svg\b/gi) ?? [];
+}
+
 /**
  * The styling an .astro or .svelte file holds itself: <style> blocks, style
  * attributes and Svelte's style: directives. All CSS belongs in src/styles.

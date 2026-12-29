@@ -55,15 +55,6 @@ test.describe("phone menu", () => {
 
   test("A2: following a link by keyboard closes it and moves on", async ({ page }) => {
     await open(page);
-    // The sections arrive in P3; stand in for one, to see where focus goes.
-    await page.evaluate(() => {
-      document
-        .querySelector("main")
-        ?.insertAdjacentHTML(
-          "beforeend",
-          '<section id="meeting"><a href="#top">In the section</a></section>',
-        );
-    });
     await menuButton(page).focus();
     for (const key of ["Enter", "Tab", "Tab", "Enter"]) await page.keyboard.press(key);
 
@@ -71,7 +62,7 @@ test.describe("phone menu", () => {
     await expect(menu(page)).toBeHidden();
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "In the section" })).toBeFocused();
+    await expect(page.getByRole("link", { name: /^Check the City page/ })).toBeFocused();
   });
 
   test("links from another page lead to the landing page", async ({ page }) => {
@@ -91,6 +82,49 @@ test.describe("phone menu", () => {
     }
   });
 });
+
+for (const { width, label } of [
+  { width: 320, label: false },
+  { width: 360, label: false },
+  // The narrowest width with the label.
+  { width: 375, label: true },
+  { width: 390, label: true },
+]) {
+  test(`the phone header is one row at ${width}px, ${label ? "with" : "without"} the label`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const button = menuButton(page);
+
+    for (const name of ["Menu", "Close"]) {
+      await expect(button).toHaveAccessibleName(name);
+      const text = await button.getByText(name, { exact: true }).boundingBox();
+      const words = await page.locator(".logo .words").boundingBox();
+      const logo = await page.locator(".logo").boundingBox();
+      const box = await button.boundingBox();
+      if (!text || !words || !logo || !box) throw new Error("the header is not shown");
+
+      expect(box.width, name).toBeGreaterThanOrEqual(44);
+      expect(box.height, name).toBeGreaterThanOrEqual(44);
+      // Beside the logo, and ending at the page's margin.
+      expect(box.y, name).toBeLessThan(logo.y + logo.height);
+      expect(logo.y, name).toBeLessThan(box.y + box.height);
+      expect(box.x - (words.x + words.width), name).toBeGreaterThanOrEqual(8);
+      expect(box.x + box.width, name).toBeCloseTo(width - 20, 0);
+      // The label is drawn inside the button, or not at all.
+      const hidden = button.locator(".visually-hidden-narrow");
+      if (label) {
+        await expect(hidden).toHaveCSS("clip-path", "none");
+        expect(text.x + text.width, name).toBeLessThan(box.x + box.width);
+      } else {
+        await expect(hidden).toHaveCSS("clip-path", "inset(50%)");
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await button.click();
+    }
+  });
+}
 
 test("desktop shows the three section links and no menu button", async ({ page }) => {
   await page.setViewportSize(desktop);
@@ -204,7 +238,7 @@ test.describe("without JavaScript", () => {
   test("A2: the desktop links are shown", async ({ page }) => {
     await page.setViewportSize(desktop);
     await page.goto("/");
-    await expect(page.getByRole("button")).toHaveCount(0);
+    await expect(menuButton(page)).toBeHidden();
     await expect(menu(page).getByRole("link")).toHaveText(sections);
   });
 });
@@ -223,7 +257,7 @@ for (const width of [760, 768]) {
 }
 
 for (const path of ["/", "/404"]) {
-  for (const viewport of [{ width: 390, height: 1600 }, { width: 1280, height: 1600 }]) {
+  for (const viewport of [{ width: 390, height: 5000 }, { width: 1280, height: 5000 }]) {
     test(`the footer ends ${path} at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await open(page, path);

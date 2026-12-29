@@ -19,6 +19,8 @@
     --clr-gold-focus: hsl(40 76.3% 53.7%);
     --clr-ochre: hsl(39.1 100% 27.1%);
     --clr-leaf-tint: hsl(124.6 22.8% 88.8%);
+    /* The ground in the skyline artwork. */
+    --clr-leaf: hsl(114.4 18.8% 66.7%);
     --clr-error: hsl(3.2 71.3% 41%);
     --clr-error-dark: hsl(3.5 71.8% 27.8%);
     --clr-error-tint: hsl(7.1 73.9% 95.5%);
@@ -45,10 +47,10 @@
     --surface-highlight: var(--clr-gold);
     --surface-success: var(--clr-leaf-tint);
     --surface-alert: var(--clr-error-tint);
+    --surface-ground: var(--clr-leaf);
 
-    --logo-tile: var(--clr-forest);
-    --logo-mark: var(--clr-cream);
-    --logo-accent: var(--clr-gold);
+    --icon-tile: var(--clr-leaf-tint);
+    --icon-line: var(--clr-forest);
 
     --action-bg: var(--clr-forest);
     --action-bg-hover: var(--clr-forest-hover);
@@ -95,6 +97,20 @@
     --space-5xl: 3.5rem;
     --space-6xl: 4.5rem;
 
+    /*
+     * What the steps of the scale are for. Elements and shared patterns use
+     * these; a component should not need a margin of its own.
+     */
+    --flow-line: var(--space-xs); /* lines that belong together */
+    --flow-label: var(--space-sm); /* an eyebrow or link and what it goes with */
+    --flow-text: var(--space-md); /* between paragraphs, and form fields */
+    --flow-heading: var(--space-lg); /* a heading and its text */
+    --flow-block: var(--space-2xl); /* before a new heading, or a set of cards */
+    --flow-cards: var(--space-md);
+    --flow-columns: var(--space-2xl);
+    --flow-section: var(--space-4xl); /* above and below a section */
+    --space-card: var(--space-xl);
+
     --radius-control: 0.625rem;
     --radius-card: 1rem;
 
@@ -104,6 +120,8 @@
 
     --width-content: 70rem;
     --width-prose: 47.5rem;
+    /* The skyline is drawn no wider than this. */
+    --width-art: 90rem;
     --gutter: 1.25rem;
 
     @media (width >= 760px) {
@@ -116,6 +134,13 @@
       --text-lead: 1.125rem;
       --text-body: 1rem;
       --gutter: 2rem;
+      --flow-text: var(--space-lg);
+      --flow-heading: var(--space-xl);
+      --flow-block: var(--space-3xl);
+      --flow-cards: var(--space-xl);
+      --flow-columns: var(--space-4xl);
+      --flow-section: 4rem;
+      --space-card: var(--space-2xl);
     }
   }
 }

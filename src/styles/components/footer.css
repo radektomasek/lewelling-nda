@@ -3,24 +3,13 @@
     font-size: var(--text-label);
 
     & .columns {
-      display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      gap: var(--space-2xl);
-      padding-block: var(--space-3xl) var(--space-xl);
-
-      @media (width >= 760px) {
-        padding-block: var(--space-4xl) 1.75rem;
-      }
+      padding-block: var(--flow-section) var(--flow-heading);
     }
 
     & .about {
       flex: 1 1 20rem;
       min-width: 0;
-    }
-
-    & .name {
-      margin-bottom: 0.875rem;
     }
 
     & .short-name {
@@ -33,16 +22,12 @@
 
     & .descriptor {
       display: block;
-      margin-top: 0.125rem;
+      margin-top: var(--space-2xs);
       color: var(--text-on-dark-secondary);
       font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-    }
-
-    & .email {
-      margin-top: 0.625rem;
     }
 
     & nav {
@@ -68,10 +53,7 @@
     }
 
     & .small-print {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2xs);
-      padding-top: var(--space-lg);
+      padding-top: var(--flow-heading);
       border-top: 0.0625rem solid var(--border-on-dark);
       color: var(--text-on-dark-secondary);
       font-size: var(--text-fine);
