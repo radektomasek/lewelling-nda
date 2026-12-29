@@ -1,0 +1,22 @@
+---
+import phone from "../assets/art/skyline-phone.svg";
+import wide from "../assets/art/skyline-wide.svg";
+---
+
+<!-- The box spans the page and carries the ground past the artwork. -->
+<div class="skyline">
+  <picture>
+    <source
+      media="(width >= 760px)"
+      srcset={wide.src}
+      width={wide.width}
+      height={wide.height}
+    />
+    <img
+      src={phone.src}
+      width={phone.width}
+      height={phone.height}
+      alt="Illustration of the Water Tower Park tank and old Milwaukie City Hall among houses and trees"
+    />
+  </picture>
+</div>

@@ -23,6 +23,127 @@
     text-decoration: none;
   }
 
+  /* A white box on the page. */
+  .card {
+    padding: var(--space-card);
+    border: 0.0625rem solid var(--border-card);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+  }
+
+  /* A band of the page. */
+  .section {
+    padding-block: var(--flow-section);
+
+    /* Less under the header, so the signup form stays near the top. */
+    &.section-lead {
+      padding-block-start: var(--space-xl);
+
+      @media (width >= 760px) {
+        padding-block-start: var(--space-3xl);
+      }
+    }
+  }
+
+  /* Blocks side by side, wrapping when there is no room. */
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--flow-columns);
+  }
+
+  /* A set of cards, in a column on phones and a row from there up. */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--flow-cards);
+    padding: 0;
+    list-style: none;
+
+    @media (width >= 760px) {
+      flex-direction: row;
+
+      & > * {
+        flex: 1 1 17.5rem;
+        min-width: 0;
+      }
+    }
+  }
+
+  /* A heading stands further from cards than from text. */
+  :where(h2) + .cards {
+    margin-block-start: var(--flow-block);
+  }
+
+  /* A form field: its label, its input and what is said about it. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  /* Lines that belong together, such as an address. The first names the rest. */
+  .lines {
+    & > * + * {
+      margin-block-start: var(--flow-line);
+    }
+
+    & > :first-child + * {
+      margin-block-start: var(--flow-label);
+    }
+  }
+
+  /* Small capitals above a heading, or standing in for one. */
+  .eyebrow {
+    font-family: var(--font-body);
+    font-size: var(--text-eyebrow-size);
+    font-weight: 700;
+    line-height: var(--leading-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    & + * {
+      margin-block-start: var(--flow-label);
+    }
+  }
+
+  /* The heading of a section on the landing page. */
+  .section-title {
+    font-size: var(--text-home-heading);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* The main action of a form. */
+  .button {
+    min-height: var(--size-submit);
+    padding: 0 var(--space-xl);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--action-bg);
+    color: var(--text-on-action);
+    font-size: var(--text-button);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--action-bg-hover);
+    }
+  }
+
+  /* A small icon in the color of the text. Its shape is set as mask-image. */
+  .icon {
+    display: block;
+    flex: none;
+    background: currentColor;
+    mask: center / contain no-repeat;
+
+    /* High contrast modes replace backgrounds, which would hide the icon. */
+    @media (forced-colors: active) {
+      background: CanvasText;
+    }
+  }
+
   .surface-dark {
     --focus-ring: var(--focus-ring-on-dark);
 

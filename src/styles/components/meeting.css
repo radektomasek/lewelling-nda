@@ -1,0 +1,31 @@
+@layer components {
+  .meeting {
+    background: var(--surface-highlight);
+
+    & .date {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.25;
+      text-wrap: balance;
+
+      @media (width >= 760px) {
+        font-size: 1.875rem;
+      }
+    }
+
+    & .where {
+      @media (width >= 760px) {
+        font-size: 1.0625rem;
+      }
+    }
+
+    & a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--size-touch);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+  }
+}

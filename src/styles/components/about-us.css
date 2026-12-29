@@ -1,0 +1,41 @@
+@layer components {
+  .about-us {
+    align-items: flex-start;
+
+    & .story {
+      flex: 1 1 26.25rem;
+      min-width: 0;
+      color: var(--text-secondary);
+      font-size: 1rem;
+
+      @media (width >= 760px) {
+        font-size: 1.0625rem;
+      }
+    }
+
+    & .section-title {
+      color: var(--text-main);
+    }
+
+    & .help {
+      flex: 1 1 20rem;
+      min-width: 0;
+      font-size: 1rem;
+
+      & h3 {
+        font-size: 1.1875rem;
+      }
+
+      & p {
+        color: var(--text-secondary);
+      }
+
+      & a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--size-touch);
+        font-weight: 600;
+      }
+    }
+  }
+}

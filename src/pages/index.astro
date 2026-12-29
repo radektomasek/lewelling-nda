@@ -1,9 +1,18 @@
 ---
+import About from "../components/About.astro";
+import Hero from "../components/Hero.astro";
+import IssueCards from "../components/IssueCards.astro";
+import NextMeeting from "../components/NextMeeting.astro";
+import Skyline from "../components/Skyline.astro";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Lewelling Neighborhood District Association">
-  <main class="container">
-    <h1>Lewelling Neighborhood District Association</h1>
+  <main>
+    <Hero />
+    <IssueCards />
+    <NextMeeting />
+    <About />
+    <Skyline />
   </main>
 </Base>

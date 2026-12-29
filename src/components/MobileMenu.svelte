@@ -30,19 +30,13 @@
     aria-controls="menu"
     aria-expanded={enhanced ? open : undefined}
   >
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-    >
-      <path class="when-closed" d="M4 7h16M4 12h16M4 17h16" />
-      <path class="when-open" d="M6 6l12 12M18 6L6 18" />
-    </svg>
-    <span class="when-closed">Menu</span>
-    <span class="when-open">Close</span>
+    <span class="icon when-closed"></span>
+    <span class="icon when-open"></span>
+    <!-- Too wide for the narrowest phones, where only the icon is seen. -->
+    <span class="visually-hidden-narrow">
+      <span class="when-closed">Menu</span>
+      <span class="when-open">Close</span>
+    </span>
   </button>
 
   <div class="slot"></div>

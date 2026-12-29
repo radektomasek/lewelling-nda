@@ -117,6 +117,49 @@
   h3 {
     font-size: var(--text-subheading);
     font-weight: 600;
+    line-height: var(--leading-body);
+  }
+
+  /*
+   * Vertical rhythm. Space goes between neighbors, so a first or last child
+   * never adds any. :where() keeps these easy to override.
+   */
+  :where(h1, h2, h3) + * {
+    margin-block-start: var(--flow-heading);
+  }
+
+  :where(p, ul, ol) + :where(p, ul, ol) {
+    margin-block-start: var(--flow-text);
+  }
+
+  :where(p, ul, ol) + :where(h2, h3) {
+    margin-block-start: var(--flow-block);
+  }
+
+  p + a {
+    margin-block-start: var(--flow-label);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--flow-text);
+  }
+
+  label {
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    height: var(--size-field);
+    padding: 0 0.875rem;
+    border: 0.0625rem solid var(--border-input);
+    border-radius: var(--radius-control);
+    background: var(--surface-card);
+    color: var(--text-main);
+    font-size: 1rem;
   }
 
   a {

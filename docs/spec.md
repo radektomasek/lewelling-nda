@@ -26,6 +26,8 @@ This is phase 1 of a wider NDA platform. To leave room for it:
 
 **Header:** logo and a link to <https://www.milwaukieoregon.gov>. Navigation: What's in each issue, Next meeting, About us. On phones this is a menu (design: Menu mobile). Legal pages show breadcrumbs.
 
+Where the logo and the labeled Menu button don't fit on one row (under 375px), the button shows only its icon, on the same row as the logo. It is still called "Menu" for screen readers and is at least 44px. Everything fits at 320px, where the logo's subtitle wraps. *(differs from the design, which always shows the label)*
+
 **Footer:**
 
 > Lewelling Neighborhood District Association
@@ -35,6 +37,10 @@ This is phase 1 of a wider NDA platform. To leave room for it:
 Plus links to Privacy Policy, Terms of Use and City of Milwaukie, and the line "Run by neighborhood volunteers. Not an official City of Milwaukie website." *(proposed; not in the design)*
 
 Page text comes from the design, except the legal pages, which come from `privacy.md` and `terms.md` (effective 2026-12-28, approved). There are seven neighborhood associations (confirmed).
+
+The line above the main heading reads "Lewelling · Milwaukie · Oregon". *(differs from the design, which has "Lewelling · Milwaukie, Oregon")* The top bar keeps "Milwaukie, Oregon".
+
+The Next meeting section says "Open to every Lewelling neighbor and curious guest." *(differs from the design, which has "Open to every Lewelling neighbor.")*
 
 ## 3. Signup form
 
@@ -113,7 +119,7 @@ The browser and the Worker share `validation.ts`.
 - It looks for text such as "Next meeting is Wednesday, January 13, 2027".
 - **City date:** shown if it parses, the weekday matches, and it is today or later (Pacific time) and within 90 days.
 - **Calculated date:** otherwise, the next second Wednesday on or after today, skipping July and August.
-- **While loading, or with JavaScript off:** "Second Wednesday · 6:30–8:00 PM".
+- **While loading, or with JavaScript off:** "Second Wednesday of every month, except July and August · 6:30–8:00 PM".
 - A link to the City page above always sits under the date. It reads "Check the City page for the date" with the loading text, and "Check the City page for changes" with a date.
 - Time and place are fixed text: 6:30 to 8:00 PM Pacific (confirmed), Kairos-Milwaukie UCC, 4790 SE Logus Road, or Zoom.
 - Failures are logged. There is no alert.
@@ -137,6 +143,9 @@ The browser and the Worker share `validation.ts`.
 - Palette variables (`--clr-*`) feed meaning variables (`--text-main`).
 - The focus ring is forest green on light and gold backgrounds, and gold only on dark green. Input borders are slightly darker than in the design. Both reach 3:1 contrast.
 - Colors, type and spacing come from the design system screen.
+- Spacing follows one scale, set as variables in `src/styles/tokens.css` and applied by element defaults and shared patterns: 1.5rem from a heading to its text, 1.25rem between paragraphs, and more between heading blocks, cards and sections. Phones are slightly tighter (1.25rem and 1rem). *(differs from the design, which is tighter)*
+- The skyline artwork is at most 1440px (90rem) wide and centered. Its ground continues across the full width of the page, and narrower screens show the art edge to edge. *(differs from the design, which stretches the art to any width)*
+- The meeting line wraps to as many rows as it needs, but its time, "6:30–8:00 PM", always stays together on one row.
 - Montserrat and Open Sans as `.woff2` files in the repo, with their licences.
 - SVG for logo and art. PNG only for the home-screen icon, link preview and email.
 - Browsers: the last two versions of Safari, Chrome, Firefox and Edge.

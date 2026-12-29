@@ -1,0 +1,36 @@
+---
+const cards = [
+  {
+    title: "Meeting recaps",
+    icon: "recaps",
+    text: "Decisions, votes and action items from the monthly meeting, in plain language. Skip the minutes, get the point.",
+  },
+  {
+    title: "What’s coming up",
+    icon: "calendar",
+    text: "Dates for meetings, clean-ups, neighborhood events, and city projects that affect your street.",
+  },
+  {
+    title: "Ways to pitch in",
+    icon: "heart",
+    text: "Volunteer openings and small asks, so helping out doesn't take a whole evening.",
+  },
+];
+---
+
+<section id="inside" class="issue container section">
+  <h2 class="section-title">What’s in each issue</h2>
+  <ul class="cards">
+    {
+      cards.map(({ title, icon, text }) => (
+        <li class="card">
+          <span class="tile">
+            <span class={`icon ${icon}`} />
+          </span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ownStyles, relativeMediaQueries, styleProblems } from "./styles";
+import { inlineSvg, ownStyles, relativeMediaQueries, styleProblems } from "./styles";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const sources = globSync("src/**/*.{astro,svelte}");
@@ -30,6 +30,12 @@ describe("style check", () => {
   test("no component has a <style> block or a style attribute", () => {
     expect(sources.length).toBeGreaterThan(0);
     for (const file of sources) expect(ownStyles(read(file)), file).toEqual([]);
+  });
+
+  test("no component has SVG markup", () => {
+    expect(inlineSvg('<svg viewBox="0 0 24 24">')).not.toEqual([]);
+    expect(inlineSvg('<img src="logo.svg" alt="" />')).toEqual([]);
+    for (const file of sources) expect(inlineSvg(read(file)), file).toEqual([]);
   });
 
   test.each([
@@ -80,6 +86,16 @@ describe("style check", () => {
       expect(global, file).toContain(`@import "./components/${basename(file)}";`);
     }
   });
+});
+
+test("the skyline artwork draws no ground of its own", () => {
+  // The stylesheet draws it. A second copy in the art would leave a step where
+  // the two edges round differently.
+  for (const size of ["wide", "phone"]) {
+    const art = read(`src/assets/art/skyline-${size}.svg`);
+    expect(art, size).not.toContain('y="200" width=');
+    expect(art, size).toContain('viewBox="0 0');
+  }
 });
 
 test("the layer order is declared exactly once", () => {

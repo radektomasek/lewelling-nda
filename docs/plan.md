@@ -29,7 +29,7 @@ These are now in `spec.md`. C3 was dropped: the meeting date no longer raises al
 | # | Change | Step |
 | --- | --- | --- |
 | C1 | Focus ring is forest green on light and gold backgrounds, gold only on dark green. Input borders slightly darker. | P1 |
-| C2 | Meeting fallback is "Second Wednesday · 6:30–8:00 PM", with the City link below. | P3 |
+| C2 | Meeting fallback is "Second Wednesday of every month, except July and August · 6:30–8:00 PM", with the City link below. | P3 |
 | C4 | The saved City page also loses its Zoom link and passcode. | P6 |
 | C5 | The success message adds "Already subscribed? You won't get another email." | P7 |
 | C6 | The form sends seconds elapsed, not a clock time. A missing value is accepted. | P8 |
