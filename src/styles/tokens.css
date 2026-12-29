@@ -67,6 +67,8 @@
     --text-page-title: 1.875rem;
     --text-card-heading: 1.375rem;
     --text-section-heading: 1.125rem;
+    --text-home-heading: 1.625rem;
+    --text-subheading: 1.0625rem;
     --text-lead: 1rem;
     --text-body: 0.9375rem;
     --text-button: 1.0625rem;
@@ -105,9 +107,10 @@
       --text-page-title: 2.625rem;
       --text-card-heading: 1.625rem;
       --text-section-heading: 1.3125rem;
+      --text-home-heading: 2rem;
+      --text-subheading: 1.1875rem;
       --text-lead: 1.125rem;
       --text-body: 1rem;
-      --text-eyebrow-size: 0.8125rem;
       --gutter: 2rem;
     }
   }
