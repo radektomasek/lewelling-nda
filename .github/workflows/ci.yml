@@ -30,6 +30,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # Builds the site, then runs the browser tests against it.
       - run: pnpm test:e2e
+      # Scores every built page as a phone would load it. Nothing is uploaded.
+      - run: pnpm lighthouse
 
   screenshots:
     runs-on: ubuntu-24.04

@@ -65,8 +65,17 @@
     --focus-ring: var(--clr-forest);
     --focus-ring-on-dark: var(--clr-gold-focus);
 
-    --font-heading: "Montserrat", system-ui, sans-serif;
-    --font-body: "Open Sans", system-ui, sans-serif;
+    --font-heading:
+      "Montserrat", "Montserrat Fallback", "Montserrat Fallback Roboto", system-ui,
+      sans-serif;
+    --font-body:
+      "Open Sans", "Open Sans Fallback", "Open Sans Fallback Roboto", system-ui,
+      sans-serif;
+
+    /* The body font, for text set in capitals. */
+    --font-caps:
+      "Open Sans", "Open Sans Fallback Caps", "Open Sans Fallback Roboto", system-ui,
+      sans-serif;
 
     /* Phone sizes first, desktop from the 760px breakpoint. */
     --text-hero: 2.125rem;
@@ -119,7 +128,7 @@
     --size-submit: 3.25rem;
 
     --width-content: 70rem;
-    --width-prose: 47.5rem;
+    --width-prose: 32.5rem;
     /* The skyline is drawn no wider than this. */
     --width-art: 90rem;
     --gutter: 1.25rem;

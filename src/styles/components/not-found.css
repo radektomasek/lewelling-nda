@@ -2,10 +2,6 @@
   .not-found {
     border-top: 0.0625rem solid var(--border-card);
 
-    & .content {
-      max-width: var(--width-prose);
-    }
-
     & h1 {
       font-size: var(--text-page-title);
     }

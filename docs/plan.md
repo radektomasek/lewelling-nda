@@ -128,6 +128,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   1. Deploy to a preview address that search engines ignore. No DNS change.
   2. Check early that Cloudflare can fetch the City page. A normal request from my machine works.
   3. Release a bad version, roll it back and write down the steps.
+  4. Make page addresses, canonical tags and links agree on the trailing slash. Today links and canonical tags have none (`/privacy`), so serve pages that way, with no redirect to `/privacy/`.
 - **Tests:** the P4 checks against the preview address.
 - **Covers:** O2 (site)
 - **Ask first:** Cloudflare access and the first deploy
