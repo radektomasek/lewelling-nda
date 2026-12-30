@@ -1,0 +1,30 @@
+---
+/* A server island: the Worker renders this each time the page is opened. */
+import { nextMeeting } from "../lib/meeting";
+import MeetingDetails from "./MeetingDetails.astro";
+
+const { day, problem } = await nextMeeting(__CITY_PAGE__ ? { url: __CITY_PAGE__ } : {});
+
+// public/_headers covers only files, so the Worker's answer needs its own.
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Content-Type-Options", "nosniff");
+Astro.response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+Astro.response.headers.set("Strict-Transport-Security", "max-age=31536000");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+// Which date is shown and why: the two can be the same day. No personal data.
+Astro.response.headers.set(
+  "X-Meeting-Date",
+  problem ? `calculated: ${problem}`.replace(/[^\x20-\x7e]/g, "?") : "city",
+);
+---
+
+{
+  /*
+   * The date needs fewer rows than the loading text. An unseen copy of that text
+   * shares its cell, so the section keeps its height and the page stays still.
+   */
+}
+<div class="held">
+  <div><MeetingDetails day={day} /></div>
+  <div inert><MeetingDetails /></div>
+</div>

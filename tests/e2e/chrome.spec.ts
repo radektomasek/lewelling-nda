@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { pages } from "./pages";
+import { settle } from "./settle";
 
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1280, height: 800 };
@@ -13,6 +14,7 @@ const menu = (page: Page) => page.getByRole("navigation", { name: "Main" });
 async function open(page: Page, path = "/") {
   await page.goto(path);
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+  await settle(page);
 }
 
 test.describe("phone menu", () => {

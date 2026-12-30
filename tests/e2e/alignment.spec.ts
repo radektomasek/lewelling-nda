@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { pages } from "./pages";
+import { settle } from "./settle";
 
 /** What starts each part of a page, by the pages that have it. */
 function starts(path: string): string[] {
@@ -29,6 +30,7 @@ for (const width of [320, 374, 390, 760, 1024, 1199, 1280, 1920, 2560]) {
 
     for (const path of pages) {
       await page.goto(path);
+      await settle(page);
       for (const selector of starts(path)) {
         expect(await left(page, selector), `${path} ${selector}`).toBeCloseTo(edge, 0);
       }
@@ -40,7 +42,7 @@ for (const path of ["/privacy", "/terms"]) {
   test(`${path} has about 70 characters a line`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(path);
-    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
     // The characters on each full line: wrapped paragraphs, not the address with
     // its own breaks, and never a paragraph's last, shorter line.
     const lengths = await page.locator(".prose p:not(:has(br))").evaluateAll((all) =>

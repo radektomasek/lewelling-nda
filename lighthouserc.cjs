@@ -1,5 +1,5 @@
 // Every page of the build is scored; a new one is picked up by itself.
-const { files, pages } = require("./tests/e2e/pages.ts");
+const { pages } = require("./tests/e2e/pages.ts");
 
 // A deployed address to score in place of the built files, such as a preview.
 const deployed = process.env.BASE_URL;
@@ -16,8 +16,10 @@ module.exports = {
             settings: { skipAudits: ["is-crawlable"] },
           }
         : {
-            staticDistDir: "./dist",
-            url: files.map((file) => `http://localhost/${file}`),
+            // Served by the site's own preview, so the meeting date loads too.
+            startServerCommand: "node tests/serve.mjs 4331",
+            startServerReadyPattern: "ready in",
+            url: pages.map((path) => `http://localhost:4331${path}`),
           }),
       numberOfRuns: 3,
     },

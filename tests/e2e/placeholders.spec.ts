@@ -1,5 +1,6 @@
-import { globSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { built, files } from "./pages";
 
 /**
  * What is left to fill in: "[anything]" and the design's draft note, in the text
@@ -42,10 +43,9 @@ for (const [html, found] of [
 
 // The pages have just been built.
 test("L1: no built page has a placeholder", async ({ page }) => {
-  const files = globSync("dist/**/*.html");
-  expect(files.length).toBeGreaterThan(0);
   for (const file of files) {
     // Soft, so that one run names every page with something to fill in.
-    expect.soft(await placeholders(page, readFileSync(file, "utf8")), file).toEqual([]);
+    const html = readFileSync(`${built}/${file}`, "utf8");
+    expect.soft(await placeholders(page, html), file).toEqual([]);
   }
 });

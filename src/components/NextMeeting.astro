@@ -1,19 +1,16 @@
 ---
-const cityPage =
-  "https://www.milwaukieoregon.gov/government/neighborhood_district_association/lewelling.php";
+import MeetingDate from "./MeetingDate.astro";
+import MeetingDetails from "./MeetingDetails.astro";
 ---
 
 <section id="meeting" class="meeting">
   <div class="container section">
     <h2 class="eyebrow">Next meeting</h2>
-    <p class="date">
-      Second Wednesday of every month, except July and August&nbsp;·{" "}
-      <span class="nowrap">6:30–8:00 PM</span>
-    </p>
-    <p class="where">
-      Kairos-Milwaukie UCC, 4790 SE Logus Road, or on Zoom. Open to every Lewelling
-      neighbor and curious guest. Subscribers get the agenda by email.
-    </p>
-    <a href={cityPage}>Check the City page for the date</a>
+    <!-- Astro puts a script before the island; the box keeps the heading's spacing. -->
+    <div>
+      <MeetingDate server:defer>
+        <MeetingDetails slot="fallback" />
+      </MeetingDate>
+    </div>
   </div>
 </section>

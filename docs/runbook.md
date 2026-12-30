@@ -7,7 +7,8 @@ email here.
 
 ## The preview site
 
-One Cloudflare Worker, `lewelling-preview`, serves the built pages. It has no
+One Cloudflare Worker, `lewelling-preview`, serves the built pages and renders the
+meeting date. It has no
 domain of its own and no DNS records.
 
 | Address | Shows |
@@ -21,7 +22,7 @@ to index any `workers.dev` address.
 `.github/workflows/preview.yml` publishes on every push to `main` and every pull
 request from this repo. It waits up to 2 minutes for the address to serve that
 commit, named in the `X-Commit` header, then checks the headers, redirects and
-404 there. Pull requests from forks and from Dependabot are not published, and get
+404 there, and that a browser shows a meeting date. Pull requests from forks and from Dependabot are not published, and get
 no secrets.
 
 ## Set it up once
@@ -31,7 +32,8 @@ no secrets.
    one must leave out names and email addresses.
 2. **Sign in**, in your own terminal: `pnpm exec cf auth login`.
 3. **Deploy once by hand**, so that the Worker exists:
-   `pnpm build && pnpm exec cf deploy ./dist`.
+   `pnpm build && pnpm exec cf deploy --prebuilt`. Always build right before:
+   the tests leave a build that reads a stand-in for the City's page.
 4. **Create the token** GitHub uses. In the dashboard: Manage account > Account
    API tokens > Create token, start from scratch, Specified Workers >
    `lewelling-preview` > Editor. Add nothing else and set an expiry date. It can
@@ -91,8 +93,9 @@ issue or pull request.
    git switch -
    ```
 
-   Don't run only the `hosting` tests: they look at status and headers, so a
-   broken page that answers 200 passes. If the version was published by hand, it
+   Don't run only the `hosting` tests: they look at status, headers and, on
+   the home page, that the meeting date appears. Any other fault in a page that
+   answers 200 passes. If the version was published by hand, it
    has no `X-Commit` header: leave out the `COMMIT=` line.
 
 4. Fix `main` too, by reverting the bad commit. Otherwise the next push
@@ -107,7 +110,7 @@ good pages were served again about 5 seconds after the command.
 The check in step 3 was rehearsed on 2026-12-29 in Cloudflare's local
 simulator, not on the preview itself. A good build passed. A build whose home
 page was broken but answered 200 passed the `hosting` tests and failed the full
-set.
+set. That was before the `hosting` tests also looked for the meeting date.
 
 ## Old versions stay public
 
@@ -165,6 +168,12 @@ Portland, eight times:
 | No `User-Agent` | 403 |
 | `meeting-date-check/1.0` | 200, "Next meeting is Wednesday, January 13, 2027", within 61 ms |
 
-The site's own `User-Agent` above has not been tried from a Worker yet; P6 does
-that. If the date stops showing, try this first: the City may have changed its
-rules.
+After publishing, the preview workflow prints that request's `X-Meeting-Date`
+header in its log and job summary, and warns if it is not `city`. The job does not
+fail for it.
+
+The `X-Meeting-Date` header of the meeting date request says `city`, or
+`calculated:` and why. Open the browser's network tab and look for
+`_server-islands`. The same reason is logged: in the dashboard, under the Worker's
+Logs. If the date stops showing, look there first: the City may have changed its
+rules or its page.

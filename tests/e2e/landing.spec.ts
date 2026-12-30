@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settle } from "./settle";
 
 const cityPage =
   "https://www.milwaukieoregon.gov/government/neighborhood_district_association/lewelling.php";
@@ -47,12 +48,18 @@ test.describe("without JavaScript", () => {
   });
 });
 
-for (const width of [320, 360, 390, 760, 1024, 1280]) {
-  test(`the meeting line fits at ${width}px, with its time on one row`, async ({ page }) => {
+for (const [state, width] of ["loading", "dated"].flatMap((state) =>
+  [320, 360, 390, 760, 1024, 1280].map((width) => [state, width] as const),
+)) {
+  test(`the ${state} meeting line fits at ${width}px, time on one row`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
+    if (state === "loading") {
+      await page.route("**/_server-islands/**", (route) => route.abort());
+    }
     await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    const rows = await page.locator("#meeting .date").evaluate((date) => {
+    await expect(page.locator("#meeting time")).toHaveCount(state === "loading" ? 0 : 1);
+    await settle(page, { date: state === "dated" });
+    const rows = await page.locator("#meeting .date:visible").evaluate((date) => {
       const text = document.createTreeWalker(date, NodeFilter.SHOW_TEXT);
       const time: Range = document.createRange();
       while (text.nextNode()) {
@@ -78,6 +85,7 @@ for (const width of [390, 1280]) {
   test(`each card holds a small icon and all its text at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
+    await settle(page);
     const cards = await page.locator("#inside .card").evaluateAll((all) =>
       all.map((card) => {
         const tile = card.querySelector(".tile")?.getBoundingClientRect();
@@ -94,7 +102,7 @@ for (const width of [390, 1280]) {
 
 test("the meeting is open to guests as well as neighbors", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#meeting .where")).toContainText(
+  await expect(page.locator("#meeting .where:visible")).toContainText(
     "Open to every Lewelling neighbor and curious guest.",
   );
 });
@@ -134,9 +142,9 @@ for (const width of [1440, 1920, 2560]) {
   test(`the skyline art stops at 1440px on a ${width}px screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
+    await settle(page);
     const art = page.locator(".skyline img");
     await art.scrollIntoViewIfNeeded();
-    await expect.poll(() => art.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
     const box = await art.boundingBox();
     const ground = await page.locator(".skyline").boundingBox();
     if (!box || !ground) throw new Error("the skyline is not shown");
@@ -178,9 +186,9 @@ for (const scale of [1, 1.25, 1.5, 2]) {
       test(`the ground runs on past the art without a seam at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/");
+        await settle(page);
         const art = page.locator(".skyline img");
         await art.scrollIntoViewIfNeeded();
-        await art.evaluate((img: HTMLImageElement) => img.decode());
         const box = await art.evaluate((img) => {
           const { left, right, bottom } = img.getBoundingClientRect();
           return { left, right, bottom: bottom + scrollY };
@@ -206,9 +214,9 @@ for (const scale of [1, 1.25, 1.5, 2]) {
       test(`no sky shows under the buildings at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/");
+        await settle(page);
         const art = page.locator(".skyline img");
         await art.scrollIntoViewIfNeeded();
-        await art.evaluate((img: HTMLImageElement) => img.decode());
         const box = await art.evaluate((img) => {
           const { left, width, bottom } = img.getBoundingClientRect();
           return { left, width, bottom: bottom + scrollY };

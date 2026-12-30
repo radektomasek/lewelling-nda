@@ -144,6 +144,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   4. Keep the City link under the date in every case.
 - **Tests:** the four cases in spec section 5, plus: meeting day itself; just before and after midnight Pacific; exactly 90 and 91 days away; wrong weekday; timeout; City page error; December into January; one request per page open; the request carries that `User-Agent`; on the preview, the City answers 200 to it; fallback text with JavaScript off.
 - **Covers:** M1
+- **Status:** the Worker-to-City check is **pending** until the preview workflow runs with this step. Its "Report the meeting date" step prints `X-Meeting-Date`: `city` means a Worker got a 200 and a usable date. Anything else is a warning with the reason and does not fail the job. M1's other tests run locally and in CI.
 
 ### P7. Signup form in the browser
 

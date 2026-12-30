@@ -1,0 +1,20 @@
+---
+import { cityPage, longDay } from "../lib/meeting";
+
+interface Props {
+  /** "2027-01-13". Left out while the date is being looked up. */
+  day?: string;
+}
+
+const { day } = Astro.props;
+---
+
+<p class="date">
+  {day ? <time datetime={day}>{longDay(day)}</time> : "Second Wednesday of every month, except July and August"}&nbsp;·{" "}
+  <span class="nowrap">6:30–8:00 PM</span>
+</p>
+<p class="where">
+  Kairos-Milwaukie UCC, 4790 SE Logus Road, or on Zoom. Open to every Lewelling neighbor
+  and curious guest. Subscribers get the agenda by email.
+</p>
+<a href={cityPage}>Check the City page for {day ? "changes" : "the date"}</a>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { settle } from "./settle";
 
 const documents = [
   { path: "/privacy", file: "privacy", name: "Privacy Policy" },
@@ -20,6 +21,7 @@ const breadcrumb = (page: Page) => page.getByRole("navigation", { name: "Breadcr
 async function open(page: Page, path: string) {
   await page.goto(path);
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+  await settle(page);
 }
 
 /** A source file's words, without the marks that only say how to show them. */
