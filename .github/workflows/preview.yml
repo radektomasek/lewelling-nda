@@ -46,12 +46,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # For the last step. Here, so that a failed download publishes nothing.
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       # Every answer then names its commit. Cloudflare merges this with the "/*"
       # rule in public/_headers.
       - name: Add the commit to the headers
         run: |
-          printf '\n/*\n  X-Commit: %s\n' "$COMMIT" >> dist/_headers
+          printf '\n/*\n  X-Commit: %s\n' "$COMMIT" >> .cloudflare/output/v1/workers/default/assets/_headers
       # Only this step is given the token, but it runs code from the branch and
       # its packages, which could use it. The limits are in docs/runbook.md.
       - name: Publish
@@ -64,11 +66,11 @@ jobs:
           set -o pipefail
           if [ -n "$PULL_REQUEST" ]; then
             # A version with its own address. What main shows does not change.
-            pnpm exec cf workers versions create ./dist \
+            pnpm exec cf workers versions create --prebuilt \
               --preview-alias "pr-$PULL_REQUEST" --message "$COMMIT" 2>&1 | tee publish.log
             host="pr-$PULL_REQUEST-lewelling-preview"
           else
-            pnpm exec cf deploy ./dist --message "$COMMIT" 2>&1 | tee publish.log
+            pnpm exec cf deploy --prebuilt --message "$COMMIT" 2>&1 | tee publish.log
             host="lewelling-preview"
           fi
           url=$(grep -oE "https://$host\.[a-z0-9-]+\.workers\.dev" publish.log | head -n 1 || true)
@@ -88,8 +90,13 @@ jobs:
           done
           echo "After 2 minutes $BASE_URL serves '$served', not $COMMIT"
           exit 1
-      # Commit, headers, redirects and the 404, asked of the address just
-      # published. The other checks are run by hand: see docs/runbook.md.
+      # Whether the Worker got the date from the City. Warns, and never fails.
+      - name: Report the meeting date
+        env:
+          BASE_URL: ${{ steps.publish.outputs.url }}
+        run: node scripts/meeting-date.mjs "$BASE_URL"
+      # Commit, headers, redirects, the 404 and that the meeting date appears, asked
+      # of the address just published. The other checks are run by hand: see docs/runbook.md.
       - name: Check the preview
         env:
           BASE_URL: ${{ steps.publish.outputs.url }}

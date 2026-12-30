@@ -12,6 +12,8 @@ for (const path of pages) {
   for (const width of [390, 1280]) {
     test(`A1: ${path} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
+      // The date changes every month, so the picture has the loading text.
+      await page.route("**/_server-islands/**", (route) => route.abort());
       await page.goto(path);
       await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
       await page.evaluate(async () => {

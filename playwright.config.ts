@@ -1,11 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 import { execSync } from "node:child_process";
+import { cityUrl } from "./tests/city.mjs";
 
 // The tests list the pages of the build, so it must exist before they are read,
 // which is before the server starts. Workers load this file too; only the first
 // load builds.
 if (process.env["TEST_WORKER_INDEX"] === undefined) {
-  execSync("pnpm build", { stdio: "inherit" });
+  // Built to read a stand-in for the City's page, so tests never ask the City.
+  execSync("pnpm build", {
+    stdio: "inherit",
+    env: { ...process.env, CITY_PAGE_URL: cityUrl },
+  });
 }
 
 // Not 4321, so a running dev server does not block the tests.
@@ -28,9 +33,7 @@ export default defineConfig({
   snapshotPathTemplate: "tests/visual/__screenshots__/{arg}{ext}",
   ...(!deployed && {
     webServer: {
-      // --ignore-lock keeps the server in the foreground. Without it, Astro
-      // moves it to the background when a coding agent runs the tests.
-      command: `pnpm preview --port ${port} --ignore-lock`,
+      command: `node tests/serve.mjs ${port}`,
       url,
       reuseExistingServer: false,
     },

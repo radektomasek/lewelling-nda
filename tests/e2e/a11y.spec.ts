@@ -14,6 +14,8 @@ for (const path of pages) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(path);
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    // The version with a date, not the loading text it replaces.
+    if (path === "/") await expect(page.locator("#meeting time")).toBeVisible();
     await scan(page, "desktop");
 
     await page.setViewportSize({ width: 390, height: 844 });

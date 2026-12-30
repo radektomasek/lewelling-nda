@@ -18,6 +18,8 @@ for (const path of pages) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path, { waitUntil: "networkidle" });
     await expect(page.locator('meta[http-equiv="content-security-policy"]')).toHaveCount(1);
+    // Nor does the meeting date appear unless its script ran.
+    if (path === "/") await expect(page.locator("#meeting time")).toBeVisible();
     // The menu button only works if its script was allowed to run.
     await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("button", { name: "Close" })).toBeVisible();

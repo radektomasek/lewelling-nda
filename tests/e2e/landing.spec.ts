@@ -47,10 +47,16 @@ test.describe("without JavaScript", () => {
   });
 });
 
-for (const width of [320, 360, 390, 760, 1024, 1280]) {
-  test(`the meeting line fits at ${width}px, with its time on one row`, async ({ page }) => {
+for (const [state, width] of ["loading", "dated"].flatMap((state) =>
+  [320, 360, 390, 760, 1024, 1280].map((width) => [state, width] as const),
+)) {
+  test(`the ${state} meeting line fits at ${width}px, time on one row`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
+    if (state === "loading") {
+      await page.route("**/_server-islands/**", (route) => route.abort());
+    }
     await page.goto("/");
+    await expect(page.locator("#meeting time")).toHaveCount(state === "loading" ? 0 : 1);
     await page.evaluate(() => document.fonts.ready);
     const rows = await page.locator("#meeting .date").evaluate((date) => {
       const text = document.createTreeWalker(date, NodeFilter.SHOW_TEXT);

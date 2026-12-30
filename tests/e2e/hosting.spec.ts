@@ -57,3 +57,18 @@ test("a missing built file is not cached for good", async ({ request }) => {
   expect(response.status()).toBe(404);
   expect(response.headers()["cache-control"]).not.toContain("immutable");
 });
+
+// Where the date came from is reported by scripts/meeting-date.mjs, not tested:
+// the City's page is not ours to control.
+test("the Worker renders the meeting date", async ({ page }) => {
+  const island = page.waitForResponse(/\/_server-islands\//);
+  await page.goto("/");
+  const response = await island;
+  expect(response.status()).toBe(200);
+  const headers = response.headers();
+  expect(headers["cache-control"]).toBe("no-store");
+  expect(headers["x-robots-tag"]).toBe("noindex");
+  expect(headers["set-cookie"]).toBeUndefined();
+  expect(headers["x-meeting-date"]).toMatch(/^(city$|calculated: )/);
+  await expect(page.locator("#meeting time")).toBeVisible();
+});
