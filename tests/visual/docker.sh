@@ -2,6 +2,7 @@
 # Runs the screenshot tests in the Playwright image. Needs Docker.
 #   pnpm test:visual                       compare
 #   pnpm test:visual --update-snapshots    accept the new pictures
+# Set BASE_URL to compare a deployed address, such as the preview.
 set -eu
 cd "$(dirname "$0")/../.."
 
@@ -10,6 +11,7 @@ mkdir -p tests/visual/__screenshots__ test-results
 
 # The source is copied, because the installed packages differ between systems.
 docker run --rm --platform linux/amd64 --ipc=host \
+  ${BASE_URL:+--env "BASE_URL=$BASE_URL"} \
   --volume "$PWD:/source:ro" \
   --volume "$PWD/tests/visual/__screenshots__:/screenshots" \
   --volume "$PWD/test-results:/results" \

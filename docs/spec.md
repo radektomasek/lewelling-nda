@@ -161,6 +161,7 @@ The browser and the Worker share `validation.ts`.
 - Secrets live in Cloudflare, Fly.io and GitHub secret stores, never in the repo.
 - The repo is public. Secret scanning with push protection is on. No subscriber data, database dumps or real addresses of neighbors are committed, and the saved City page used in tests has names, phone numbers, emails, and the Zoom link and passcode removed.
 - Deploy jobs use a protected `production` environment; pull requests from forks get no secrets.
+- Preview jobs use a separate `preview` environment, whose token can publish only to the preview Worker.
 - Nightly encrypted database dump to Cloudflare R2, kept 30 days *(proposed)*.
 - Admin access needs an approved email at Cloudflare and a listmonk login with two-factor.
 - Uptime checks on the site and listmonk alert the shared email.

@@ -139,9 +139,10 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 - **Do:**
   1. Write the parser. The City page puts the date inside a `<strong>` tag, so it reads text, not HTML.
   2. Fetch the page once per page open, with a 3 second limit, no cache and no retries. Tell browsers not to store the result.
+     - Send `User-Agent: lewellingmilwaukie.org meeting date check`, which honestly names the site. The City answers 403 to a request without a `User-Agent`, and a Worker sends none by default (found in P5). P5 got a 200 from a Worker with a different one, `meeting-date-check/1.0`. This one has not been tried from a Worker yet, so test it on the preview before relying on it.
   3. If the City date is not usable, calculate the next second Wednesday, skipping July and August. Log why.
   4. Keep the City link under the date in every case.
-- **Tests:** the four cases in spec section 5, plus: meeting day itself; just before and after midnight Pacific; exactly 90 and 91 days away; wrong weekday; timeout; City page error; December into January; one request per page open; fallback text with JavaScript off.
+- **Tests:** the four cases in spec section 5, plus: meeting day itself; just before and after midnight Pacific; exactly 90 and 91 days away; wrong weekday; timeout; City page error; December into January; one request per page open; the request carries that `User-Agent`; on the preview, the City answers 200 to it; fallback text with JavaScript off.
 - **Covers:** M1
 
 ### P7. Signup form in the browser
