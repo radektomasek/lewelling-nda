@@ -1,5 +1,6 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { pages } from "./pages";
+import { settle } from "./settle";
 
 // Phones draw letters at their true widths. Headless Linux, as in CI, would round
 // the device's own fonts to whole pixels, and so measure a layout no phone has.
@@ -17,7 +18,7 @@ async function layout(
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   if (!fonts) await page.route("**/*.woff2", (route) => route.abort());
   await page.goto(url);
-  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
   const boxes = await page
     .locator(parts)
     .evaluateAll((all) =>

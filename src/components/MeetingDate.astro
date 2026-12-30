@@ -18,4 +18,13 @@ Astro.response.headers.set(
 );
 ---
 
-<MeetingDetails day={day} />
+{
+  /*
+   * The date needs fewer rows than the loading text. An unseen copy of that text
+   * shares its cell, so the section keeps its height and the page stays still.
+   */
+}
+<div class="held">
+  <div><MeetingDetails day={day} /></div>
+  <div inert><MeetingDetails /></div>
+</div>

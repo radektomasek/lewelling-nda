@@ -20,6 +20,19 @@
       }
     }
 
+    /* Two versions in one cell: the taller, unseen one holds the height. */
+    & .held {
+      display: grid;
+
+      & > * {
+        grid-area: 1 / 1;
+      }
+
+      & > [inert] {
+        visibility: hidden;
+      }
+    }
+
     & a {
       display: inline-flex;
       align-items: center;
