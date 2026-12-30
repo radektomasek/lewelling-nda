@@ -1,0 +1,13 @@
+# Read by Cloudflare, not served. See docs/runbook.md.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+  # The rest of the policy is in each page; this part only works as a header.
+  Content-Security-Policy: frame-ancestors 'none'
+
+# Keeps every workers.dev address, previews included, out of search engines.
+# The real domain does not match.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

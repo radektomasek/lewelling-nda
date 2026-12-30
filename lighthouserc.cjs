@@ -1,13 +1,24 @@
 // Every page of the build is scored; a new one is picked up by itself.
-const { files } = require("./tests/e2e/pages.ts");
+const { files, pages } = require("./tests/e2e/pages.ts");
+
+// A deployed address to score in place of the built files, such as a preview.
+const deployed = process.env.BASE_URL;
 
 const atLeast95 = ["error", { minScore: 0.95, aggregationMethod: "median" }];
 
 module.exports = {
   ci: {
     collect: {
-      staticDistDir: "./dist",
-      url: files.map((file) => `http://localhost/${file}`),
+      ...(deployed
+        ? {
+            url: pages.map((path) => new URL(path, deployed).href),
+            // A preview tells search engines to stay out, which is on purpose.
+            settings: { skipAudits: ["is-crawlable"] },
+          }
+        : {
+            staticDistDir: "./dist",
+            url: files.map((file) => `http://localhost/${file}`),
+          }),
       numberOfRuns: 3,
     },
     assert: {

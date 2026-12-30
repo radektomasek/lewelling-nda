@@ -1,0 +1,96 @@
+name: Preview
+
+# Publishes to the preview Worker, never to the real site. The steps are in
+# docs/runbook.md.
+#
+# Secrets: GitHub gives none to pull requests from forks. Keep the trigger
+# "pull_request"; "pull_request_target" would hand them to a fork's code.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One publish at a time for each pull request, and for main.
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.ref }}
+
+jobs:
+  publish:
+    # Forks and Dependabot get no secrets, so don't start a job that would fail.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: preview
+      url: ${{ steps.publish.outputs.url }}
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      CF_SEND_TELEMETRY: "false"
+      # A pull request's own last commit, not the merge GitHub makes to test it.
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      # Reads the pnpm version from package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Every answer then names its commit. Cloudflare merges this with the "/*"
+      # rule in public/_headers.
+      - name: Add the commit to the headers
+        run: |
+          printf '\n/*\n  X-Commit: %s\n' "$COMMIT" >> dist/_headers
+      # Only this step is given the token, but it runs code from the branch and
+      # its packages, which could use it. The limits are in docs/runbook.md.
+      - name: Publish
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+          if [ -n "$PULL_REQUEST" ]; then
+            # A version with its own address. What main shows does not change.
+            pnpm exec cf workers versions create ./dist \
+              --preview-alias "pr-$PULL_REQUEST" --message "$COMMIT" 2>&1 | tee publish.log
+            host="pr-$PULL_REQUEST-lewelling-preview"
+          else
+            pnpm exec cf deploy ./dist --message "$COMMIT" 2>&1 | tee publish.log
+            host="lewelling-preview"
+          fi
+          url=$(grep -oE "https://$host\.[a-z0-9-]+\.workers\.dev" publish.log | head -n 1 || true)
+          test -n "$url" || { echo "No preview address in the output"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      # Until then the address can still show the version before.
+      - name: Wait for this commit
+        env:
+          BASE_URL: ${{ steps.publish.outputs.url }}
+        run: |
+          in_a_row=0
+          while [ "$SECONDS" -lt 120 ]; do
+            served=$(curl -s --max-time 5 -o /dev/null -w '%header{x-commit}' "$BASE_URL/" || true)
+            if [ "$served" = "$COMMIT" ]; then in_a_row=$((in_a_row + 1)); else in_a_row=0; fi
+            if [ "$in_a_row" -eq 5 ]; then exit 0; fi
+            sleep 2
+          done
+          echo "After 2 minutes $BASE_URL serves '$served', not $COMMIT"
+          exit 1
+      # Commit, headers, redirects and the 404, asked of the address just
+      # published. The other checks are run by hand: see docs/runbook.md.
+      - name: Check the preview
+        env:
+          BASE_URL: ${{ steps.publish.outputs.url }}
+        run: pnpm exec playwright test hosting --project=chromium
