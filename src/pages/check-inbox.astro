@@ -1,0 +1,22 @@
+---
+// Where a plain form post lands when it is accepted. It never names the address.
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Check your inbox · Lewelling NDA"
+  description="Confirm your newsletter signup."
+  noindex
+>
+  <main class="message">
+    <div class="container section readable">
+      <h1>Check your inbox</h1>
+      <p>
+        We sent a confirmation link to the address you entered. Click it and you're on the
+        list. It can take a minute or two to arrive, and it may land in spam.
+      </p>
+      <p>Already subscribed? You won't get another email.</p>
+      <p><a href="/#newsletter">Use a different email</a></p>
+    </div>
+  </main>
+</Base>

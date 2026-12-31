@@ -287,6 +287,10 @@
     font-size: 1rem;
   }
 
+  input[aria-invalid="true"] {
+    border: 0.125rem solid var(--border-error);
+  }
+
   a {
     color: var(--text-link);
 

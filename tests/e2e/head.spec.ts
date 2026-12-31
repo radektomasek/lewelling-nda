@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pages } from "./pages";
+import { pages, unindexed } from "./pages";
 
 const site = "https://lewellingmilwaukie.org";
 
@@ -43,3 +43,12 @@ for (const path of pages) {
     }
   });
 }
+
+test("only the signup results ask search engines to stay out", async ({ page }) => {
+  const found: string[] = [];
+  for (const path of pages) {
+    await page.goto(path);
+    if (await page.locator('meta[name="robots"][content="noindex"]').count()) found.push(path);
+  }
+  expect(found).toEqual(unindexed);
+});

@@ -115,12 +115,13 @@ test("the form has the spec's fields and small print", async ({ page }) => {
 
   const email = form.getByRole("textbox", { name: "Email address" });
   await expect(email).toHaveAttribute("name", "email");
-  await expect(email).toHaveAttribute("maxlength", "254");
+  // A maxlength would cut a long address short without saying so.
+  await expect(email).not.toHaveAttribute("maxlength");
   await expect(email).toHaveAttribute("required");
 
   const name = form.getByRole("textbox", { name: "Full name (optional)" });
   await expect(name).toHaveAttribute("name", "name");
-  await expect(name).toHaveAttribute("maxlength", "100");
+  await expect(name).not.toHaveAttribute("maxlength");
 
   await expect(form.getByRole("button", { name: "Subscribe" })).toBeVisible();
   await expect(form).toContainText("Every newsletter has a one-click unsubscribe.");

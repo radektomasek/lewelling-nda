@@ -17,3 +17,6 @@ if (files.length === 0) throw new Error("the build has no pages: build the site 
 export const pages: string[] = files.map(
   (file) => `/${file.replace(/(^|\/)index\.html$|\.html$/, "")}`,
 );
+
+/** Results of a plain form post. They mean nothing to someone coming from a search. */
+export const unindexed = ["/check-inbox", "/signup-problem"];
