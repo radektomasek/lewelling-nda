@@ -1,6 +1,6 @@
 /*
  * The signup form against a fake API: the browser's request is answered here.
- * The signup Worker arrives in P8.
+ * The form with the real signup Worker is in signup-api.spec.ts.
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
@@ -239,16 +239,6 @@ test("F4: could not send, after 20 seconds with no answer", async ({ page }) => 
   await expectKept(page);
 });
 
-// Nothing is faked: the site as built has no API, just like the preview.
-test("F4: with no API the form shows no success", async ({ page }) => {
-  await open(page);
-  await fill(page);
-  await submit(page).click();
-  await expect(card(page).getByRole("alert")).toHaveText(couldNot);
-  await expect(success(page)).toHaveCount(0);
-  await scan(page);
-});
-
 test("F4: too many tries, and the button comes back later", async ({ page }) => {
   await page.clock.install();
   await fake(page, 429);
@@ -375,15 +365,6 @@ test("what is typed before the script runs is kept", async ({ page }) => {
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-
-  test("a plain post to a site with no API shows no success", async ({ page }) => {
-    await page.goto("/");
-    await fill(page);
-    const answer = page.waitForResponse(api);
-    await submit(page).click();
-    expect([404, 405]).toContain((await answer).status());
-    await expect(page.getByText("Check your inbox")).toHaveCount(0);
-  });
 
   test("the result pages never show an address", async ({ page }) => {
     for (const [path, heading] of [

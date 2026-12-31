@@ -50,7 +50,7 @@ The Next meeting section says "Open to every Lewelling neighbor and curious gues
 
 | Field | Rule |
 | --- | --- |
-| Email address | Required, trimmed, at most 254 characters |
+| Email address | Required, trimmed, at most 254 characters. Only printable ASCII, and no dot first, last or doubled before the @, so that listmonk and the Worker read every address the same way |
 | Full name (optional) | Trimmed, at most 100 characters |
 | Hidden honeypot `website` | Must stay empty; hidden from screen readers and keyboard |
 
@@ -80,26 +80,41 @@ Errors are announced to screen readers, and focus moves to the first problem.
 | --- | --- |
 | Accepted, or address already known | `200` |
 | Invalid input | `400` |
+| Request from another website | `403` |
+| The request does not arrive whole within 5 seconds | `408` |
 | Rate limit | `429` |
-| listmonk unavailable | `502` |
-| Daily confirmation cap reached | `503` |
+| listmonk unavailable or refusing, its list missing, or no clear answer from it | `502` |
+| Daily cap reached | `503` |
 
-A plain post always gets a `303`: to `/check-inbox` when accepted, otherwise to `/signup-problem`. Both pages use general wording and never show the address.
+A plain post gets a `303`: to `/check-inbox` when accepted, otherwise to `/signup-problem`. Both pages use general wording and never show the address. Only a plain post from another website gets the `403` itself.
+
+Every answer to a signup except the `403` takes at least 3 seconds, counted from when the whole request has arrived. Otherwise, holding back its last byte would use the time up. The 3 seconds are a setting. listmonk sends the email before it answers, so a quicker answer would show that an address is known.
 
 The browser and the Worker share `validation.ts`.
 
 ### Protections
 
 - Honeypot filled, or submitted in under 2 seconds after the page was opened *(proposed)*: show success, send nothing. If the time is missing (JavaScript off), the other protections apply.
-- At most 20 attempts per IP address in 10 minutes, so neighbors can sign up together on the meeting's Wi-Fi.
-- At most 50 confirmation emails in any 24 hours *(proposed)*. The shared email gets an alert at 40 and at 50. At the cap, every address gets the same answer. The cap also holds when many signups arrive at once.
-- At most one confirmation email per address in 24 hours *(proposed)*. A repeat signup sees the normal success message and nothing is sent.
-- If listmonk fails, refuses or does not answer in time, the email is not counted and the address is not remembered, so a retry really sends.
-- For these limits the Worker keeps counters and a keyed hash of the address, never the address itself. They expire after 24 hours, and IP counters after 10 minutes.
+- At most 20 attempts per IP address in 10 minutes, so neighbors can sign up together on the meeting's Wi-Fi. IPv6 addresses are counted by their /64 network, since one home has a whole one.
+- At most 50 signups in any 24 hours *(proposed)*, so never more than 50 confirmation emails. Every signup that passes the checks counts, also from a known or repeated address. Otherwise, what is left of the cap would show which addresses are known. The shared email gets an alert at 40 and at 50. At the cap, every address gets the same answer. The cap also holds when many signups arrive at once.
+- At most one confirmation email per address in 24 hours *(proposed)*. A repeat signup sees the normal success message and nothing is sent. The only exception is a retry after an unclear result, below. For this limit only, a `+tag` is ignored at gmail.com, googlemail.com, outlook.com, hotmail.com, live.com, icloud.com, me.com and mac.com, and so are dots at gmail.com and googlemail.com, which count as the same domain. Elsewhere, an address with a tag is an address of its own: it may belong to somebody else or to nobody, and must not keep a person from getting their email. The email goes to the address as typed.
+- The cap is checked before listmonk is asked anything, so once it is reached nothing reaches listmonk. It is checked again when a place is taken, so it also holds for signups at the same moment.
+- Below the cap, before each signup that passes the checks, whatever the address, the Worker checks that listmonk still has the newsletter list. If the list is missing or the check fails, the answer is `502`, and neither the cap nor the address limit counts it. listmonk itself would answer as for a known address and send nothing.
+- If listmonk clearly refuses or fails, the signup is not counted and the address is not remembered, so a retry really sends.
+- If it is unclear whether an email was sent (no answer in time, a lost connection, or the result could not be recorded), the signup stays counted but the address is forgotten, so a retry is treated as new. The retry takes a place of its own, and the person may get a second email. Remembering the address would keep them out for a day, and show others that they had tried. Unless listmonk confirmed the signup, the visitor sees "Could not send". So does a repeat that was waiting for that result. A result that was never recorded counts as unclear after 15 seconds.
+- For these limits the Worker keeps counters and a keyed hash of the address, never the address itself. They expire after 24 hours, and IP counters after 10 minutes. The key is at least 32 random bytes. Without one, no signup is accepted.
 - Requests from other websites are refused.
 - A new and an already known address get the same response.
 - listmonk's signup API accepts only the Worker.
 - Turnstile is added only if spam gets through.
+
+### Known limitations
+
+- **Mail server down:** a new address gets `502`, because its confirmation email cannot be sent. An address that is subscribed, or signed up in the last 24 hours, needs no email and gets `200`. During such an outage, someone could tell them apart. Nothing is built against this.
+- **Monthly email limit reached:** the same happens once SMTP2GO rejects email at its monthly limit (section 4), and lasts until its next cycle. New addresses get an error and known ones don't.
+- **Using up the daily cap:** someone can take all 50 places without sending any email, for example with one subscribed address, from three networks. Signups are then closed for up to 24 hours. The alerts at 40 and 50 show it.
+- **listmonk slower than the minimum time:** if sending an email takes more than the 3 seconds, a new address is answered later than a known one. The setting is adjusted to measured times.
+- **Wrong listmonk settings:** the list check does not see that the list was changed to single opt-in, or that confirmation emails were turned off. The runbook has a check for after every settings change.
 
 ## 4. Email
 
@@ -180,10 +195,10 @@ The browser and the Worker share `validation.ts`.
 | A4 | Fonts load from our domain; visitors get no cookies | Network and storage check |
 | A5 | Signup works with JavaScript off | End-to-end test |
 | F1 | A new address gets a confirmation and joins only after clicking it | End-to-end test with a test inbox |
-| F2 | Known and unknown addresses get the same response | Automated test |
+| F2 | Known and unknown addresses get the same response, after the same minimum time, except in the known limitations of section 3 | Automated test |
 | F3 | Honeypot, timing and rate limit block abuse | Automated test |
 | F4 | Every state in section 3 appears when it should | Automated test |
-| F5 | Confirmation emails stop at the daily cap with an alert, repeat signups of one address send only one, and a retry after a failure really sends | Automated test |
+| F5 | Signups stop at the daily cap with an alert, repeat signups of one address send only one email, and a retry after a clear failure or an unclear result really sends | Automated test |
 | M1 | A bad or past meeting date is never shown | Unit tests with a saved page and the cases in section 5 |
 | E1 | SPF, DKIM and DMARC pass | Headers from Gmail and Outlook |
 | E2 | A test newsletter unsubscribes in one click | Manual test |

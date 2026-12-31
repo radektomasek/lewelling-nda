@@ -1,16 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 import { execSync } from "node:child_process";
 import { cityUrl } from "./tests/city.mjs";
+import { signupEnv } from "./tests/listmonk.mjs";
 
 // The tests list the pages of the build, so it must exist before they are read,
 // which is before the server starts. Workers load this file too; only the first
 // load builds.
 if (process.env["TEST_WORKER_INDEX"] === undefined) {
-  // Built to read a stand-in for the City's page, so tests never ask the City.
-  execSync("pnpm build", {
-    stdio: "inherit",
-    env: { ...process.env, CITY_PAGE_URL: cityUrl },
-  });
+  // Built to use stand-ins for the City's page and listmonk, so tests ask neither.
+  const env = { ...process.env, ...signupEnv, CITY_PAGE_URL: cityUrl };
+  execSync("pnpm build", { stdio: "inherit", env });
+  execSync("pnpm build:signup", { stdio: "inherit", env });
 }
 
 // Not 4321, so a running dev server does not block the tests.

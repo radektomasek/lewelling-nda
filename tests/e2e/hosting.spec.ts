@@ -72,3 +72,53 @@ test("the Worker renders the meeting date", async ({ page }) => {
   expect(headers["x-meeting-date"]).toMatch(/^(city$|calculated: )/);
   await expect(page.locator("#meeting time")).toBeVisible();
 });
+
+// The preview has no listmonk, so no signup there can work, and none may look as
+// if it did. That includes the traps, which pretend to succeed on the real site.
+test.describe("the preview accepts no signup", () => {
+  test.skip(
+    !address || !/(^|-)lewelling-preview\./.test(new URL(address).hostname),
+    "only the preview may be sent signups",
+  );
+  /** The signup Worker takes 3 seconds or more to answer, on purpose. */
+  const slow = { timeout: 10_000 };
+  const signup = { email: "name@example.com", name: "", website: "", seconds: 30 };
+
+  for (const [what, fields] of [
+    ["a signup", {}],
+    ["one with the honeypot filled", { website: "https://spam.example" }],
+    ["one sent at once", { seconds: 0 }],
+  ] as const) {
+    test(`${what} gets a 502`, async ({ request }) => {
+      const response = await request.post("/api/subscribe", {
+        headers: { Origin: new URL(address ?? "").origin },
+        data: { ...signup, ...fields },
+      });
+      expect(response.status()).toBe(502);
+      expect(await response.json()).toEqual({ ok: false });
+    });
+  }
+
+  test("the form says it could not sign you up", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    await page.getByRole("textbox", { name: "Email address" }).fill(signup.email);
+    await page.getByRole("button", { name: "Subscribe" }).click();
+    await expect(page.locator("#newsletter").getByRole("alert")).toContainText(
+      "We couldn't sign you up.",
+      slow,
+    );
+    await expect(page.getByText("Check your inbox")).toHaveCount(0);
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("the form leads to the problem page", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("textbox", { name: "Email address" }).fill(signup.email);
+      await page.getByRole("button", { name: "Subscribe" }).click();
+      await expect(page).toHaveURL(/\/signup-problem$/, slow);
+    });
+  });
+});

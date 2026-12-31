@@ -39,14 +39,19 @@ These are now in `spec.md`. C3 was dropped: the meeting date no longer raises al
 | C10 | "Every newsletter has a one-click unsubscribe." | P7 |
 | C11 | listmonk's "never email me again" option is off. | P9 |
 | C12 | Cleanup runs nightly. | P12 |
+| C13 | Email addresses are printable ASCII only. For the one-per-address limit, `+tags` are ignored at Gmail, Outlook, Hotmail, Live and iCloud, dots are ignored at Gmail, and googlemail.com counts as gmail.com. | P8 |
+| C14 | IPv6 addresses are rate limited by /64. | P8 |
+| C15 | Every signup answer takes at least 3 seconds from when the whole request has arrived, for which it has 5 seconds, and every signup that passes the checks counts toward the cap. | P8 |
+| C16 | The Worker checks that the newsletter list exists before each signup, unless the cap is reached. | P8 |
+| C17 | A signup with an unclear result stays counted, but its address is forgotten, so a retry is treated as new. | P8 |
 
 ### Approved numbers and wording
 
 - **Sending in any 24 hours:** 50 confirmations, 140 newsletters, and 10 left for replies and tests. That adds up to SMTP2GO's 200. The newsletter limit was 180 before.
-- **Daily alert** to the shared email at 40 confirmations, and again at 50.
+- **Daily alert** to the shared email at 40 signups, and again at 50. Known and repeated addresses count too.
 - **Monthly alert** at 800 emails. SMTP2GO counts everything it sends and emails the account at 80% of the 1,000 allowance. It uses its own monthly cycle, which is also what the limit follows, so this can differ from the calendar month.
 - **At the cap** visitors see: "We've had a lot of signups today. Please try again tomorrow."
-- **Repeat signups:** one confirmation email per address in 24 hours.
+- **Repeat signups:** one confirmation email per address in 24 hours, except for a retry after an unclear result.
 
 ### Open questions
 
@@ -158,17 +163,20 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P8. Signup Worker
 
-- **Files:** `worker/src/{index,listmonk,limits,alert}.ts`, `worker/cloudflare.config.ts`, `worker/test/`, `src/pages/api/[...path].ts`
+- **Files:** `worker/src/{index,keys,listmonk,limits,alert}.ts`, `worker/cloudflare.config.ts`, `worker/test/`, `src/pages/api/[...path].ts`
 - **Do:**
   1. Accept JSON and plain form posts. Refuse requests from other websites.
-  2. Add the honeypot, timing check and rate limit. IP addresses expire after 10 minutes and are never logged.
+  2. Add the honeypot, timing check and rate limit. IP addresses expire after 10 minutes and are never logged. IPv6 is counted by /64.
   3. Add the daily cap of 50 and the 24 hour repeat check, with only a keyed hash of the address stored. The cap is a setting, not fixed in code.
-     - Before calling listmonk, reserve one of the 50 places and the address in a single step, so signups arriving together cannot pass the cap.
-     - Keep the reservation only if listmonk reports that an email was sent. Release it on any error, refusal or timeout, and when no email was needed.
-     - A reservation left behind by a crash lapses after one minute. A second request for the same address waits for the first one's result.
-  4. Call listmonk (a fake one here), with a 10 second limit. Treat every listmonk error as `502`: it answers `400` for some failed sends too. Use its `has_optin` answer only to count emails really sent, and never pass it on, since it would reveal who is subscribed.
-  5. Write the alert against a fake sender. P11 connects it.
-- **Tests:** every response code; new and known addresses give identical responses, below and at the cap; each protection sends nothing to listmonk; the same address five times, with different capitals and spaces, calls listmonk once; 100 signups at the same moment send exactly 50; after listmonk returns an error, refuses or times out, nothing is counted and a retry sends; failures mixed into simultaneous signups never push the total over 50; a crashed reservation lapses; one alert at 40 and one at 50; limits clear after 24 hours; full signup with JavaScript off; no email or name in logs.
+     - Before asking listmonk to add an address, reserve one of the 50 places and the address in a single step, so signups arriving together cannot pass the cap.
+     - Release the reservation only if listmonk clearly failed. Keep it when an email was sent, when none was needed, and when the result is unknown or was never recorded. In those last two cases, forget the address.
+     - A repeat takes a place of its own, so that the cap does not show which addresses are known. A second request for the same address waits for the first one's result.
+  4. For every signup that passes the checks, first check the cap, then ask listmonk for its public lists. If ours is missing or the check fails, answer `502` and count nothing.
+  5. Call listmonk (a fake one here), with a 10 second limit for both requests. Treat every listmonk error as `502`: it answers `400` for some failed sends too. Use its `has_optin` answer only to know whether an email was sent, and never pass it on, since it would reveal who is subscribed.
+  6. Give every answer the same minimum time, 3 seconds for now, as a setting. Count it from when the whole body has arrived, and answer `408` if that takes over 5 seconds.
+  7. Accept no signup unless `HASH_KEY` is at least 32 bytes in hex.
+  8. Write the alert against a fake sender. P11 connects it.
+- **Tests:** every response code; new and known addresses give identical responses, below and at the cap; each protection sends nothing to listmonk; the same address five times, with different capitals and spaces, calls listmonk once; 100 signups at the same moment send exactly 50; after listmonk returns an error or refuses, nothing is counted and a retry sends; after a timeout or an unrecorded result, the place stays taken and a retry sends; at the cap nothing at all reaches listmonk; failures mixed into simultaneous signups never push the total over 50; with the list missing, every address gets the same `502` and nothing is counted; no answer is quicker than the minimum, also when the last byte is held back; a body that never ends is cut off; one alert at 40 and one at 50; limits clear after 24 hours; full signup with JavaScript off; no email or name in logs.
 - **Covers:** A5, F2, F3, F4, F5
 
 ### P9. listmonk on a local machine
@@ -178,7 +186,8 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   1. Run listmonk, Postgres and a test inbox in Docker.
   2. Set one public list with double opt-in, tracking off, opt-in IP off and the unsubscribe header on.
   3. Style the confirmation email and the confirm and unsubscribe pages. The greeting leaves out the name, because listmonk fills a missing name from the email address.
-- **Tests:** sign up, receive the email, confirm, and only then be on the list; new, waiting, confirmed and unsubscribed addresses get the same response; submitting one address five times puts exactly one email in the test inbox; after 24 hours a new one is sent; with the mail server stopped the signup fails, and a retry once it is back sends one email; someone who left can rejoin after 24 hours; a test newsletter has a one-click unsubscribe header and a plain-text version.
+  4. Measure how long listmonk takes to answer a new, a known and a missing-list signup, at least 50 times each, and set `MIN_ANSWER_MS` above the slowest new one. Also time 50 new signups at once: listmonk opens only 10 mail connections by default, so the others wait their turn, and may fail if that takes too long. Measure again in P11 with SMTP2GO, whose times are the real ones.
+- **Tests:** sign up, receive the email, confirm, and only then be on the list; new, waiting, confirmed and unsubscribed addresses get the same response; submitting one address five times puts exactly one email in the test inbox; after 24 hours a new one is sent; with the mail server stopped the signup fails, and a retry once it is back sends one email; someone who left can rejoin after 24 hours; a new address gets an email and waits as unconfirmed, and the same test fails with the list on single opt-in and with confirmation emails turned off; with the list deleted, every address gets `502`; a test newsletter has a one-click unsubscribe header and a plain-text version.
 - **Covers:** F1, F2, F5 (with real listmonk)
 
 ### P10. listmonk and Postgres on Fly.io
@@ -187,7 +196,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 - **Do:**
   1. Create the database and machine on Fly's private network. Keep listmonk to 10 connections, since the plan allows 20.
   2. Connect the tunnel. Admin needs an approved email at Cloudflare, then a listmonk login with two-factor.
-  3. Give the signup Worker its own key to the signup API.
+  3. Give the signup Worker its own key to the signup API: `POST /api/public/subscription` and `GET /api/public/lists`, nothing else. Set its `HASH_KEY` as in the runbook.
   4. Open only the confirm, unsubscribe and image addresses. Block listmonk's own signup page, which would bypass our protections.
   5. Deploy only through the protected `production` environment.
 - **Tests from outside:** admin, signup API, listmonk's signup page and database all refuse; the Worker and the confirm links work.

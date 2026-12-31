@@ -1,14 +1,18 @@
 /*
- * What the browser tests and Lighthouse run against: the built site, and a
- * stand-in for the City's page. Build with CITY_PAGE_URL set to cityUrl first.
+ * What the browser tests and Lighthouse run against: the built site and signup
+ * Worker, and stand-ins for the City's page and listmonk. Build first, with
+ * CITY_PAGE_URL set to cityUrl and with signupEnv: see playwright.config.ts.
  *   node tests/serve.mjs <port>
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { userAgent } from "../src/lib/meeting.ts";
 import { announced, announcedDay } from "./city-date.mjs";
 import { cityPort } from "./city.mjs";
+import { serveListmonk, signupEnv } from "./listmonk.mjs";
 
 const saved = readFileSync(new URL("./fixtures/city-page.html", import.meta.url), "utf8");
 
@@ -19,16 +23,35 @@ const city = createServer((request, response) => {
   response.end(saved.replace("Wednesday, January 13, 2027", announced(announcedDay())));
 });
 
-// The site starts only once the stand-in is up, so a busy port leaves nothing
-// behind. Astro is run directly, so that stopping this stops it too.
-city.listen(cityPort, () => {
-  const site = spawn(
-    process.execPath,
-    // --ignore-lock keeps the server in the foreground. Without it, Astro moves it
-    // to the background when a coding agent runs the tests.
-    ["node_modules/astro/bin/astro.mjs", "preview", "--port", process.argv[2], "--ignore-lock"],
-    { stdio: "inherit" },
-  );
-  site.on("exit", (code) => process.exit(code ?? 1));
-  for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => site.kill(signal));
+const listening = new Promise((resolve, reject) => {
+  city.once("error", reject);
+  city.listen(cityPort, resolve);
 });
+
+// How the two Workers find each other. Its own folder, so that a dev server that
+// is also running is not mistaken for either.
+const registry = mkdtempSync(join(tmpdir(), "lewelling-workers-"));
+const env = { ...process.env, ...signupEnv, CLOUDFLARE_DEV_REGISTRY_PATH: registry };
+
+const running = [];
+function stop(code) {
+  for (const child of running) child.kill();
+  rmSync(registry, { recursive: true, force: true });
+  process.exit(code);
+}
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => stop(0));
+
+/** Runs a tool directly, so that stopping this stops it too. */
+function start(tool, ...args) {
+  const child = spawn(process.execPath, [tool, ...args], { stdio: "inherit", env });
+  child.on("exit", (code) => stop(code ?? 1));
+  running.push(child);
+}
+
+// The Workers start only once the stand-ins are up, so a busy port leaves nothing
+// behind.
+await Promise.all([listening, serveListmonk()]);
+start("node_modules/vite/bin/vite.js", "preview", "worker", "--port", "4334", "--strictPort");
+// --ignore-lock keeps the server in the foreground. Without it, Astro moves it
+// to the background when a coding agent runs the tests.
+start("node_modules/astro/bin/astro.mjs", "preview", "--port", process.argv[2], "--ignore-lock");

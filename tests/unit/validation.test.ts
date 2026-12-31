@@ -22,6 +22,17 @@ describe("F4: the signup rules", () => {
     "name@@example.com",
     "a@b.com, c@d.com",
     "Name <name@example.com>",
+    ".name@example.com",
+    "name.@example.com",
+    "first..last@example.com",
+    // Only printable ASCII, so that listmonk cannot read an address differently.
+    "n\u0130ck@example.com",
+    "\u0085name@example.com",
+    "name@example.com\u0085",
+    "na\u0000me@example.com",
+    "na\u200Bme@example.com",
+    "josé@example.com",
+    "name@bücher.example",
   ])("%j is incomplete", (email) => {
     expect(emailProblem(email)).toBe("incomplete");
   });
@@ -31,7 +42,8 @@ describe("F4: the signup rules", () => {
     "  name@example.com  ",
     "first.last+news@mail.example.org",
     "o'brien@example.co.uk",
-    "name@bücher.example",
+    "!#$%&'*+-/=?^_`{|}~@example.com",
+    "name@xn--bcher-kva.example",
   ])("%j is accepted", (email) => {
     expect(emailProblem(email)).toBeUndefined();
   });

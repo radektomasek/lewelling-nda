@@ -10,12 +10,14 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:signup": "vite build worker",
+    "deploy:signup": "vite build worker && cd worker && cf deploy --prebuilt",
     "preview": "astro preview",
-    "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
+    "check": "astro check && svelte-check --tsconfig ./tsconfig.json && tsc -p worker --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --project=chromium",
     "test:visual": "sh tests/visual/docker.sh",
-    "lighthouse": "CITY_PAGE_URL=http://localhost:4332/ astro build && lhci collect && LIGHTHOUSE_UNINDEXED=1 lhci collect && lhci assert"
+    "lighthouse": "CITY_PAGE_URL=http://localhost:4332/ astro build && vite build worker && lhci collect && LIGHTHOUSE_UNINDEXED=1 lhci collect && lhci assert"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.1",
@@ -27,12 +29,16 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261217.1",
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "cf": "1.4.0",
     "svelte-check": "4.8.2",
     "typescript": "6.0.3",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
