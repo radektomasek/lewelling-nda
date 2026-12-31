@@ -12,8 +12,11 @@ export const accepted = { ok: true } as const;
 
 export type EmailProblem = "empty" | "incomplete";
 
-// Something, an @, then a domain with at least one dot and no empty parts.
-const address = /^[^\s@<>()[\]\\,;:"]+@(?:[^\s@<>()[\]\\,;:".]+\.)+[^\s@<>()[\]\\,;:".]{2,}$/;
+// Parts with a dot between them, an @, then a domain with at least one dot. Only
+// the printable ASCII that listmonk accepts too, so that it cannot read an address
+// differently from us.
+const part = "[a-z0-9!#$%&'*+/=?^_`{|}~-]";
+const address = new RegExp(`^${part}+(?:\\.${part}+)*@(?:${part}+\\.)+${part}{2,}$`, "i");
 
 /** What is wrong with an email address, or nothing. It is trimmed first. */
 export function emailProblem(email: string): EmailProblem | undefined {

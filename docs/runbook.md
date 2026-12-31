@@ -9,7 +9,8 @@ email here.
 
 One Cloudflare Worker, `lewelling-preview`, serves the built pages and renders the
 meeting date. It has no
-domain of its own and no DNS records.
+domain of its own and no DNS records. It passes signups to a second Worker: see
+"The signup Worker" below.
 
 | Address | Shows |
 | --- | --- |
@@ -31,7 +32,8 @@ no secrets.
    dashboard under Workers & Pages. It appears in public build logs, so any new
    one must leave out names and email addresses.
 2. **Sign in**, in your own terminal: `pnpm exec cf auth login`.
-3. **Deploy once by hand**, so that the Worker exists:
+3. **Deploy once by hand**, so that both Workers exist, the signup Worker first:
+   `pnpm deploy:signup`, then
    `pnpm build && pnpm exec cf deploy --prebuilt`. Always build right before:
    the tests leave a build that reads a stand-in for the City's page.
 4. **Create the token** GitHub uses. In the dashboard: Manage account > Account
@@ -54,6 +56,99 @@ you suspect misuse, delete the token in Cloudflare first, then look into it.
 
 When the token expires, create a new one the same way, replace the secret and
 delete the old token.
+
+## The signup Worker
+
+`lewelling-preview-signup`, in `worker/`, is the signup API. It has no public
+address: only the site's Worker reaches it, over a private binding. It is a
+Worker of its own because it holds a Durable Object (the counters for the signup
+limits), and Cloudflare gives such a Worker no address per version. In one
+Worker, pull requests would have no previews.
+
+**The preview accepts no signup.** It has no listmonk, so the Worker answers 502
+to every valid signup, stores nothing and sends nothing. That includes the bot
+traps, which pretend to succeed on the real site. The `hosting` tests check this
+after every publish. The Worker decides by its settings: if `LISTMONK_URL`,
+`LISTMONK_LIST` or `HASH_KEY` is missing, nothing is accepted.
+
+**GitHub does not deploy it.** Its token is for the site's Worker only. When a
+branch changes `worker/` or `src/lib/validation.ts`, deploy the signup Worker
+yourself, from that branch, **before you push it**, and again before you merge if
+it changed since. Pushing a branch with a pull request publishes its preview, and
+merging publishes `main`, both at once and both using the signup Worker that is
+deployed. If there is none yet, Cloudflare refuses to publish the site.
+
+```sh
+pnpm check && pnpm test
+pnpm exec cf auth login
+pnpm deploy:signup --dry-run   # shows what would be sent, and sends nothing
+pnpm deploy:signup
+pnpm exec cf auth logout
+```
+
+The dry run must list `DAILY_CAP` and `MIN_ANSWER_MS`, and nothing else.
+`LISTMONK_URL` there means that a test setting is still in your terminal: close
+it and use a new one.
+
+- **A pull request's preview uses the signup Worker that is deployed**, not its
+  own. Its changes to `worker/` are tested in CI, in Cloudflare's local runtime.
+- **Keep it working with the site that is already there**, on `main` and in other
+  pull requests: they use the new signup Worker from the moment you deploy it.
+- **If the pull request is dropped**, deploy the signup Worker again from `main`.
+- **Rollback** works as below, with `--worker lewelling-preview-signup`, but not
+  to a version from before a Durable Object class was added, renamed or deleted.
+
+It keeps keyed hashes of email addresses and IP networks, never the addresses.
+They are deleted after 24 hours and 10 minutes. Cloudflare can restore a Durable
+Object's deleted data for 30 days, and only the account's owner can ask for that.
+
+### The hash key
+
+`HASH_KEY` turns addresses into those hashes. Anyone who has both the key and the
+hashes can find the addresses by trying them. **The preview needs none.** A
+signup Worker with a listmonk (from P10 on) accepts nothing without one, and its
+log then says so. It must be at least 32 random bytes in hex.
+
+**Make and set it** in your own terminal, not in a chat or through an AI tool.
+Export that Worker's `LISTMONK_URL` and `LISTMONK_LIST` first. The key goes from
+`openssl` to Cloudflare through a private temporary file outside the repo, and is
+never shown:
+
+```sh
+secrets=$(mktemp)
+printf '{"HASH_KEY":"%s"}' "$(openssl rand -hex 32)" > "$secrets"
+pnpm deploy:signup --secrets-file "$secrets"
+rm "$secrets"
+pnpm exec cf workers secrets list --worker <WORKER_NAME>   # names only
+```
+
+**Keep it in Cloudflare only.** Don't make a copy: Cloudflare never shows it
+again, and nothing needs it back. Never put it in the repo, `.env`, GitHub, a
+chat or an email.
+
+**Replace it** with the same commands if someone may have seen it, or it is lost.
+The daily cap keeps counting, but earlier addresses are no longer recognized: for
+one day, an address can get a second confirmation email.
+
+## After any change to listmonk's settings
+
+The signup Worker notices when the newsletter list is deleted, archived or made
+private: every signup then gets a 502, and the log says that the list was not
+found. It cannot notice these two, and visitors would still see "Check your inbox":
+
+- the list was changed to **single opt-in**: people join without confirming
+- **confirmation emails were turned off**: new people never get one
+
+So after every settings change, and after updating listmonk:
+
+1. In listmonk, check that the list is public and double opt-in, and that sending
+   opt-in confirmations is on.
+2. Sign up on the site with an address of your own that is not on the list. Use a
+   really different one: at Gmail, Outlook, Hotmail, Live and iCloud, `+tags` count as
+   the same address for 24 hours.
+3. Check that the confirmation email arrives, and that listmonk shows the address
+   as unconfirmed until you click the link.
+4. Delete that test subscriber.
 
 ## Roll back a bad release
 
