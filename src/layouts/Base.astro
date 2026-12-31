@@ -12,9 +12,11 @@ interface Props {
   /** For search results and link previews. */
   description: string;
   nav?: NonNullable<HeaderProps["nav"]>;
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
 }
 
-const { title, description, nav = "home" } = Astro.props;
+const { title, description, nav = "home", noindex = false } = Astro.props;
 const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
 // The not-found page answers at any address, so it names none of its own.
 const address = path === "/404" ? undefined : new URL(path, Astro.site).href;
@@ -31,6 +33,7 @@ const preview = new URL("/link-preview.png", Astro.site).href;
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={mark.src} type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {address && <link rel="canonical" href={address} />}

@@ -26,3 +26,38 @@ for (const path of pages) {
     });
   }
 }
+
+// The states of the signup card in the design's Errors and Success screens. The
+// API is faked: each is named for the answer it gives.
+const states = [
+  { state: "empty", address: "", status: 200 },
+  { state: "incomplete", address: "name@example", status: 200 },
+  { state: "failed", address: "name@example.com", status: 502 },
+  { state: "limited", address: "name@example.com", status: 429 },
+  { state: "capped", address: "name@example.com", status: 503 },
+  { state: "sent", address: "name@example.com", status: 200 },
+];
+
+for (const { state, address, status } of states) {
+  for (const width of [390, 1280]) {
+    test(`A1: the signup card, ${state}, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.route("**/api/subscribe", (route) =>
+        route.fulfill({ status, json: { ok: status === 200 } }),
+      );
+      await page.goto("/");
+      await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+      const card = page.locator("#newsletter");
+      await card.getByRole("textbox", { name: "Email address" }).fill(address);
+      await card.getByRole("textbox", { name: "Full name (optional)" }).fill("Jamie Rivera");
+      await card.locator('button[type="submit"]').click();
+      await expect(
+        card.locator(".field-error, .alert, .signup-sent").first(),
+      ).toBeVisible();
+      // Off the button, so that it is not drawn as hovered.
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(card).toHaveScreenshot(`signup-${state}-${width}.png`);
+    });
+  }
+}

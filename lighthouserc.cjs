@@ -1,8 +1,13 @@
 // Every page of the build is scored; a new one is picked up by itself.
-const { pages } = require("./tests/e2e/pages.ts");
+const { pages, unindexed } = require("./tests/e2e/pages.ts");
 
 // A deployed address to score in place of the built files, such as a preview.
 const deployed = process.env.BASE_URL;
+
+// The signup results stay out of search engines on purpose, so they are scored in
+// a second round without that one audit. Every threshold still applies to them.
+const second = process.env.LIGHTHOUSE_UNINDEXED === "1";
+const local = pages.filter((path) => unindexed.includes(path) === second);
 
 const atLeast95 = ["error", { minScore: 0.95, aggregationMethod: "median" }];
 
@@ -19,7 +24,9 @@ module.exports = {
             // Served by the site's own preview, so the meeting date loads too.
             startServerCommand: "node tests/serve.mjs 4331",
             startServerReadyPattern: "ready in",
-            url: pages.map((path) => `http://localhost:4331${path}`),
+            url: local.map((path) => `http://localhost:4331${path}`),
+            // The second round adds to the results of the first.
+            ...(second && { additive: true, settings: { skipAudits: ["is-crawlable"] } }),
           }),
       numberOfRuns: 3,
     },

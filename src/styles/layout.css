@@ -141,6 +141,25 @@
     &:hover {
       background: var(--action-bg-hover);
     }
+
+    &:disabled {
+      background: var(--action-bg-disabled);
+      color: var(--text-disabled);
+      cursor: default;
+    }
+  }
+
+  /* A lesser action. */
+  .button-outline {
+    min-height: var(--size-touch);
+    padding: 0 1.125rem;
+    border: 0.0625rem solid var(--action-bg);
+    border-radius: var(--radius-control);
+    background: var(--surface-card);
+    color: var(--text-link);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   /* A small icon in the color of the text. Its shape is set as mask-image. */

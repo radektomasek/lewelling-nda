@@ -61,7 +61,8 @@ The Next meeting section says "Open to every Lewelling neighbor and curious gues
 | Idle | On load | Form with "Subscribe" |
 | Sending | After submit | Button disabled |
 | Empty email | No email | "Enter your email address." |
-| Incomplete address | Invalid format | "Enter a complete email address, like name@example.com." |
+| Incomplete address | Invalid format, over 254 characters, or the Worker answers `400` | "Enter a complete email address, like name@example.com." |
+| Name too long | Over 100 characters | "Enter a name of 100 characters or fewer." *(proposed)* |
 | Could not send | Network or server failure | "We couldn't sign you up. Check your connection and try again. What you typed is still here." Button: "Try again" |
 | Too many tries | Rate limit hit | "Too many attempts. Please wait a few minutes, then try again." |
 | Daily limit | Confirmation email cap reached | "We've had a lot of signups today. Please try again tomorrow." *(proposed)* |
@@ -73,7 +74,7 @@ Errors are announced to screen readers, and focus moves to the first problem.
 
 ### Request
 
-`POST /api/subscribe` with `email`, `name`, `website` and the seconds since the form was shown. Accepts JSON, or a plain form post when JavaScript is off.
+`POST /api/subscribe` with `email`, `name`, `website` and the seconds since the page was opened. Accepts JSON, or a plain form post when JavaScript is off.
 
 | Result | Response |
 | --- | --- |
@@ -89,7 +90,7 @@ The browser and the Worker share `validation.ts`.
 
 ### Protections
 
-- Honeypot filled, or submitted in under 2 seconds *(proposed)*: show success, send nothing. If the time is missing (JavaScript off), the other protections apply.
+- Honeypot filled, or submitted in under 2 seconds after the page was opened *(proposed)*: show success, send nothing. If the time is missing (JavaScript off), the other protections apply.
 - At most 20 attempts per IP address in 10 minutes, so neighbors can sign up together on the meeting's Wi-Fi.
 - At most 50 confirmation emails in any 24 hours *(proposed)*. The shared email gets an alert at 40 and at 50. At the cap, every address gets the same answer. The cap also holds when many signups arrive at once.
 - At most one confirmation email per address in 24 hours *(proposed)*. A repeat signup sees the normal success message and nothing is sent.

@@ -10,6 +10,9 @@ const menuLinks = [...sections, "Subscribe to the newsletter"];
 const menuButton = (page: Page) => page.getByRole("button", { name: /^(Menu|Close)$/ });
 const menu = (page: Page) => page.getByRole("navigation", { name: "Main" });
 
+/** The menu's own script, not yet run. Other parts of a page have theirs. */
+const menuIsland = (page: Page) => page.locator("astro-island[ssr]:has(.mobile-menu)");
+
 /** Loads a page and waits until the menu button works. */
 async function open(page: Page, path = "/") {
   await page.goto(path);
@@ -192,7 +195,7 @@ test.describe("scripts blocked", () => {
     });
     await page.goto("/");
     await expect.poll(() => blocked).toBeGreaterThan(0);
-    await expect(page.locator("astro-island[ssr]")).toHaveCount(1);
+    await expect(menuIsland(page)).toHaveCount(1);
 
     await menuButton(page).focus();
     await page.keyboard.press("Enter");
@@ -215,7 +218,7 @@ test.describe("scripts delayed", () => {
     await menuButton(page).focus();
     await page.keyboard.press("Enter");
     await expectWorkingMenu(page);
-    await expect(page.locator("astro-island[ssr]")).toHaveCount(1);
+    await expect(menuIsland(page)).toHaveCount(1);
 
     gate.resolve();
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
