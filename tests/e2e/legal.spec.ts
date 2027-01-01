@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { settle } from "./settle";
 
 const documents = [
-  { path: "/privacy", file: "privacy", name: "Privacy Policy" },
-  { path: "/terms", file: "terms", name: "Terms of Use" },
+  { path: "/privacy", file: "privacy", name: "Privacy Policy", date: "2027-01-01", shown: "January 1, 2027" },
+  { path: "/terms", file: "terms", name: "Terms of Use", date: "2026-12-28", shown: "December 28, 2026" },
 ];
 const menuLinks = [
   ["Home", "/"],
@@ -37,7 +37,7 @@ function words(file: string) {
     .trim();
 }
 
-for (const { path, file, name } of documents) {
+for (const { path, file, name, date, shown } of documents) {
   test(`${path} shows ${file}.md word for word`, async ({ page }) => {
     await page.goto(path);
     const shown = await page.locator(".prose").innerText();
@@ -47,8 +47,8 @@ for (const { path, file, name } of documents) {
   test(`${path} has its title and effective date`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-    await expect(page.locator(".effective")).toHaveText("Effective date: December 28, 2026");
-    await expect(page.locator(".effective time")).toHaveAttribute("datetime", "2026-12-28");
+    await expect(page.locator(".effective")).toHaveText(`Effective date: ${shown}`);
+    await expect(page.locator(".effective time")).toHaveAttribute("datetime", date);
   });
 
   for (const viewport of [phone, desktop]) {

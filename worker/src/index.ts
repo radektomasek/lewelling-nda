@@ -76,6 +76,14 @@ async function signUp(
   if (!(await signups.attempt(await hash(settings.key, `ip:${networkOf(ip)}`)))) return 429;
 
   if (!signup) return unreadable;
+  // Before the traps too. Only the list is asked for, so that the log shows whether
+  // listmonk can be reached. Only true itself opens signups, not "false" in quotes.
+  if (env.SIGNUPS_OPEN !== true) {
+    if (!valid(signup)) return 400;
+    const found = await listed(settings, AbortSignal.timeout(patience));
+    console.log(`signups are closed; the newsletter list was ${found ? "found" : "not found"}`);
+    return 502;
+  }
   if (trapped(signup)) return 200;
   if (!valid(signup)) return 400;
 
@@ -118,11 +126,13 @@ async function signUp(
 }
 
 /** What a real signup needs, or nothing if any of it is missing. */
-function ready({ LISTMONK_URL: url, LISTMONK_LIST: list, HASH_KEY: text }: Env): Settings | undefined {
+function ready(env: Env): Settings | undefined {
+  const { LISTMONK_URL: url, LISTMONK_LIST: list, HASH_KEY: text } = env;
+  const { ACCESS_CLIENT_ID: id, ACCESS_CLIENT_SECRET: secret } = env;
   if (!url || !list || !text) return undefined;
   const key = keyBytes(text);
   if (!key) console.error("HASH_KEY is not at least 32 bytes in hex, so no signup is accepted");
-  return key && { url, list, key };
+  return key && { url, list, key, token: id && secret ? { id, secret } : undefined };
 }
 
 /** Browsers name the page a POST comes from, and pages cannot change that. */

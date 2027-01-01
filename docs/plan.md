@@ -56,13 +56,11 @@ These are now in `spec.md`. C3 was dropped: the meeting date no longer raises al
 ### Open questions
 
 - **Q2, before the first pull request:** `gh` is not signed in on this machine. Please run `gh auth login`, or open the pull requests yourself.
-- **Q4, before P10:** the $4 Postgres plan keeps backups for 1 day and has no direct support. I think that is fine with our own nightly backup. Agreed?
-- **Q5, before P10:** who gets an admin login?
 - **Q6, before P11:** how many subscribers do you expect? At 140 a day, a newsletter to 300 people takes three days.
 - **Q7, before P11:** has the City confirmed 10501 SE Main St. as the address for the footer and emails?
 - **Q8, before launch:** are officer elections in May?
 
-Closed: **Q1**, the domain is registered with Cloudflare and you own the account. **Q3**, analytics is Plausible, so running costs are about $17 a month: $7.70 for Fly.io and $9 for Plausible.
+Closed: **Q1**, the domain is registered with Cloudflare and you own the account. **Q3**, analytics is Plausible, so running costs are about $18 a month: $8.56 for Fly.io and $9 for Plausible. Fly.io is a 512 MB machine in San José $4.41, the database $4.00 and a 1 GB volume $0.15, for 30 days, checked on 2027-01-01. **Q4**, the $4 Postgres plan is fine, and our own backups (P12) must work before launch. **Q5**, only the maintainer gets an admin login for now; P13 adds a second admin.
 
 ### Gaps in the design, and what I will do
 
@@ -192,15 +190,16 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
 
 ### P10. listmonk and Postgres on Fly.io
 
-- **Files:** `infra/fly/{fly.toml,Dockerfile}`, `infra/cloudflare/access.md`, `docs/runbook.md`, `.github/workflows/deploy.yml`
-- **Do:**
-  1. Create the database and machine on Fly's private network. Keep listmonk to 10 connections, since the plan allows 20.
-  2. Connect the tunnel. Admin needs an approved email at Cloudflare, then a listmonk login with two-factor.
+- **Files:** `infra/fly/`, `tests/fly/`, `docs/runbook.md`, `.github/workflows/deploy.yml`
+- **Do:** the steps, and who does them, are in `docs/runbook.md` under "The live listmonk".
+  1. Create the database and one machine in San José (`sjc`), in a Fly.io organization of their own. Keep listmonk to 10 connections, since the plan allows 20.
+  2. Connect the tunnel, which runs on the same machine. `news.` is for everyone, `admin.` is behind Cloudflare Access. Admin needs an approved email at Cloudflare, then a listmonk login with two-factor.
   3. Give the signup Worker its own key to the signup API: `POST /api/public/subscription` and `GET /api/public/lists`, nothing else. Set its `HASH_KEY` as in the runbook.
   4. Open only the confirm, unsubscribe and image addresses. Block listmonk's own signup page, which would bypass our protections.
      - `/public/static/` must load without the Access login. It holds the logo in the confirmation email, and the stylesheet, fonts and logo of the confirm and unsubscribe pages.
   5. Set listmonk's `app.root_url` to its public `https://` address. The logo, confirm and unsubscribe links in the emails start with it.
   6. Deploy only through the protected `production` environment.
+  7. Keep live signups closed: every one gets an error, until P11 sets `SIGNUPS_OPEN`. The live site has no public address until P13. The preview stays as it is.
 - **Tests from outside:** admin, signup API, listmonk's signup page and database all refuse; the Worker and the confirm links work; without signing in, the logo loads as a PNG from the address in a confirmation email, and that address is `https://` and public.
 - **Covers:** S1
 - **Ask first:** starts the monthly cost, adds DNS records, first production deploy
@@ -213,6 +212,7 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   2. Add SPF, DKIM and DMARC, plus forwarding from `hello@` to the shared Gmail.
   3. Limit newsletters to 140 in any 24 hours, next to the 50 confirmations.
   4. Set up Gmail "Send mail as" for `hello@`, with its own SMTP2GO login. You enter the password in Gmail; it never goes in the repo. Google confirmed on December 16 that this feature stays.
+     - Put SMTP2GO in `infra/fly/live.json` in place of the address where nothing answers, with its password as a Fly.io secret. Then, as the last thing, open live signups: `SIGNUPS_OPEN` in `worker/cloudflare.config.ts`, and its test.
   5. Connect the cap alert through Cloudflare's email service. It is free to a verified address and does not use the SMTP2GO quota.
   6. Set the SMTP2GO account's contact address to the shared Gmail, so its usage alerts at 80%, 90%, 95% and 100% arrive there. No code is needed.
   7. Recheck the four values under "Sending" in `infra/listmonk/settings.md` with SMTP2GO: `max_conns` 8, `max_msg_retries` 9, `wait_timeout` 1s and `idle_timeout` 1s. They were chosen with a mail catcher on the same machine.
@@ -243,8 +243,10 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   1. Add Plausible and the `Signup` event, with no email or name.
   2. Run every criterion against the live site, including a manual keyboard and screen reader pass.
   3. Ask another volunteer to follow the runbook, as `intent.md` requires.
-  4. Point the domain at the site.
-  5. If you announce the launch widely, raise the confirmation cap for that week and send no newsletter.
+  4. Add a second admin, so that the association does not depend on one person: an approved email at Cloudflare, a listmonk login with two-factor, and access to the private list of account owners.
+  5. Check that P12 is done and a backup has been restored. Without that, don't launch.
+  6. Point the domain at the site.
+  7. If you announce the launch widely, raise the confirmation cap for that week and send no newsletter.
 - **Tests:** all of spec section 8 on the live site; a real signup and confirmation in under two minutes; the event carries no personal data; still no cookies.
 - **Covers:** all criteria
 - **Ask first:** the DNS change and going live

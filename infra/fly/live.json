@@ -1,0 +1,26 @@
+{
+  "app.root_url": "https://news.lewellingmilwaukie.org",
+  "upload.provider": "filesystem",
+  "upload.filesystem.upload_path": "/uploads",
+  "upload.filesystem.upload_uri": "/uploads",
+  "smtp": [
+    {
+      "enabled": true,
+      "host": "127.0.0.1",
+      "port": 1,
+      "auth_protocol": "none",
+      "username": "",
+      "password": "",
+      "hello_hostname": "",
+      "max_conns": 8,
+      "idle_timeout": "1s",
+      "wait_timeout": "1s",
+      "max_msg_retries": 9,
+      "msg_retry_delay": "10ms",
+      "tls_type": "none",
+      "tls_skip_verify": false,
+      "email_headers": [],
+      "from_addresses": []
+    }
+  ]
+}

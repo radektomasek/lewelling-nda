@@ -1,0 +1,36 @@
+# What the tunnel lets through to listmonk. All the rest gets a 404 from the tunnel
+# itself. start.sh fills in ACCESS_..., and tests/fly checks every kind of address.
+#
+# The first rule that fits is used. Paths are matched whole, from ^ to $.
+ingress:
+  # For everyone: the links in emails, and what those pages and emails show.
+  - hostname: news.lewellingmilwaukie.org
+    path: ^/subscription/(optin|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    service: http://127.0.0.1:9000
+  - hostname: news.lewellingmilwaukie.org
+    path: ^/public/static/[a-z0-9-]+\.(css|png|svg|woff2)$
+    service: http://127.0.0.1:9000
+  - hostname: news.lewellingmilwaukie.org
+    path: ^/uploads/[^/]+$
+    service: http://127.0.0.1:9000
+
+  # For the signup Worker, with its service token. Cloudflare Access checks that, and
+  # the tunnel checks that Access did: without its signed pass, nothing gets through.
+  - hostname: admin.lewellingmilwaukie.org
+    path: ^/api/public/(lists|subscription)$
+    service: http://127.0.0.1:9000
+    originRequest:
+      access:
+        required: true
+        teamName: ACCESS_TEAM
+        audTag: [ACCESS_SIGNUP_AUD]
+  # For people whom Access let in.
+  - hostname: admin.lewellingmilwaukie.org
+    service: http://127.0.0.1:9000
+    originRequest:
+      access:
+        required: true
+        teamName: ACCESS_TEAM
+        audTag: [ACCESS_ADMIN_AUD]
+
+  - service: http_status:404

@@ -1,15 +1,15 @@
 # listmonk's settings
 
 `settings.json` holds every setting we chose. The others keep listmonk's defaults.
-`infra/local/stack.mjs` applies it on your machine; P10 does the same on Fly.io.
-No password or key belongs in this folder.
+`infra/local/stack.mjs` applies it on your machine, and `infra/fly/prepare.sql` at every
+start on Fly.io, with what is different there from `infra/fly/live.json`. No password or key belongs in this folder.
 
 ## Why each one
 
 | Setting | Value | Why |
 | --- | --- | --- |
 | `app.lang` | `lnda` | Our wording, in `i18n/lnda.json`. It is loaded over listmonk's English, so it holds only what we changed. |
-| `app.enable_public_subscription_page` | on | In 6.2 this also turns on the signup API, which the Worker needs. P10 blocks listmonk's own signup page. |
+| `app.enable_public_subscription_page` | on | In 6.2 this also turns on the signup API, which the Worker needs. The tunnel blocks listmonk's own signup page. |
 | `app.send_optin_confirmation` | on | Without it nobody gets a confirmation email, and nothing says so. |
 | `app.show_optin_page` | on | The link opens a page with a button. Otherwise mail scanners, which open every link, would confirm for people. |
 | `app.enable_public_archive` | off | Not in scope, and CVE-2026-138261 shows drafts there. |
@@ -28,7 +28,7 @@ start makes a new one, and the Worker still uses the old one.
 
 **No other list is ever deleted**, but for the two samples that listmonk's installer
 makes, "Default list" and "Opt-in list". They go only from a new install: when there is no
-other list, and nobody but the two made-up subscribers. P10 must keep to this, since
+other list, and nobody but the two made-up subscribers. Fly.io keeps to this too, since
 deleting a list deletes who was on it.
 
 ## Unsubscribing
@@ -42,7 +42,7 @@ Newsletters are fine both ways.
 ## Sending
 
 These four belong together. They are in `infra/local/stack.mjs`; set the same for
-SMTP2GO in P11.
+SMTP2GO in P11, in `infra/fly/live.json`.
 
 | Setting | Value | listmonk's own |
 | --- | --- | --- |
