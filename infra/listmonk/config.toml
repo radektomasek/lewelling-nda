@@ -1,0 +1,15 @@
+# What listmonk needs to start. Everything else is in its database: settings.json.
+# The database password is given to it separately, and never written here.
+[app]
+address = "0.0.0.0:9000"
+
+[db]
+host = "db"
+port = 5432
+user = "listmonk"
+database = "listmonk"
+ssl_mode = "disable"
+# The database plan of P10 allows 20 connections.
+max_open = 10
+max_idle = 10
+max_lifetime = "300s"

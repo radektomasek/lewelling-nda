@@ -1,0 +1,48 @@
+{{/*
+  The confirmation email. Its styles are inline and its colors in hex, because email
+  apps support little else. tests/unit/listmonk.test.ts checks them against the palette.
+  No name in the greeting: listmonk makes up a missing one from the address.
+*/}}
+{{ define "subscriber-optin" }}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body style="margin: 0; padding: 0; background: #f6f1e7; color: #1e2a24; font-family: 'Open Sans', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #f6f1e7">
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; text-align: left">
+            <tr>
+              <td style="padding: 0 0 24px">
+                <img src="{{ RootURL }}/public/static/email-logo.png" width="328" height="48" alt="Lewelling Milwaukie Neighborhood District Association" style="display: block; border: 0; max-width: 100%; height: auto; font-weight: bold" />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px; background: #ffffff; border: 1px solid #ddd5c2; border-radius: 16px">
+                <p style="margin: 0 0 24px">Someone, hopefully you, asked to get the Lewelling NDA newsletter at this address.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="background: #1f4d3a; border-radius: 10px">
+                      <a href="{{ .OptinURL }}" style="display: inline-block; padding: 14px 24px; color: #ffffff; font-size: 17px; font-weight: 600; text-decoration: none">Confirm my subscription</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin: 24px 0 0">If it wasn't you, ignore this email and you won't get the newsletter.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 24px 0 0; color: #55625b; font-size: 13px">
+                <p style="margin: 0 0 8px"><a href="{{ .UnsubURL }}?manage=true" style="color: #1f4d3a">Unsubscribe</a></p>
+                <p style="margin: 0">Lewelling Neighborhood District Association<br />10501 SE Main St., Milwaukie, OR 97222</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+{{ end }}

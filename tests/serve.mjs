@@ -3,6 +3,7 @@
  * Worker, and stand-ins for the City's page and listmonk. Build first, with
  * CITY_PAGE_URL set to cityUrl and with signupEnv: see playwright.config.ts.
  *   node tests/serve.mjs <port>
+ * With LISTMONK_URL set, that listmonk is used and not the stand-in.
  */
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -31,7 +32,12 @@ const listening = new Promise((resolve, reject) => {
 // How the two Workers find each other. Its own folder, so that a dev server that
 // is also running is not mistaken for either.
 const registry = mkdtempSync(join(tmpdir(), "lewelling-workers-"));
-const env = { ...process.env, ...signupEnv, CLOUDFLARE_DEV_REGISTRY_PATH: registry };
+const real = process.env["LISTMONK_URL"] !== undefined;
+const env = {
+  ...process.env,
+  ...(!real && signupEnv),
+  CLOUDFLARE_DEV_REGISTRY_PATH: registry,
+};
 
 const running = [];
 function stop(code) {
@@ -50,7 +56,7 @@ function start(tool, ...args) {
 
 // The Workers start only once the stand-ins are up, so a busy port leaves nothing
 // behind.
-await Promise.all([listening, serveListmonk()]);
+await Promise.all([listening, !real && serveListmonk()]);
 start("node_modules/vite/bin/vite.js", "preview", "worker", "--port", "4334", "--strictPort");
 // --ignore-lock keeps the server in the foreground. Without it, Astro moves it
 // to the background when a coding agent runs the tests.

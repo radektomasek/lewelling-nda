@@ -1,0 +1,11 @@
+{{ define "optin" }}
+{{ template "header" . }}
+<h1>{{ .Data.Title }}</h1>
+<form method="post">
+  <p>Press the button to start getting the Lewelling NDA newsletter.</p>
+  {{ range .Data.Lists }}<input type="hidden" name="l" value="{{ .UUID }}" />{{ end }}
+  <input type="hidden" name="confirm" value="true" />
+  <button type="submit" class="button">Confirm my subscription</button>
+</form>
+{{ template "footer" . }}
+{{ end }}

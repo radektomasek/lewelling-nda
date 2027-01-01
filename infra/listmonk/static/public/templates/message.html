@@ -1,0 +1,6 @@
+{{ define "message" }}
+{{ template "header" . }}
+<h1>{{ .Data.Title }}</h1>
+<p>{{ .Data.Message }}</p>
+{{ template "footer" . }}
+{{ end }}

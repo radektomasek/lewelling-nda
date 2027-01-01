@@ -1,0 +1,19 @@
+{{/*
+  One button, for the links in newsletters and in the confirmation email. It sends
+  listmonk's preferences form with no list ticked, which leaves every list. The plain
+  unsubscribe form would do nothing from a confirmation email: listmonk 6.2 looks for
+  the lists of a newsletter that does not exist, and says "unsubscribed" all the same.
+  The preferences form needs a name, so it sends back the one listmonk has. It refuses
+  more than 256 bytes, which a name of 100 characters can be: then it gets a short one.
+*/}}
+{{ define "subscription" }}
+{{ template "header" . }}
+<h1>{{ .Data.Title }}</h1>
+<form method="post">
+  <p>Stop getting the Lewelling NDA newsletter?</p>
+  <input type="hidden" name="manage" value="true" />
+  <input type="hidden" name="name" value="{{ if and .Data.Subscriber.Name (le (len .Data.Subscriber.Name) 256) }}{{ .Data.Subscriber.Name }}{{ else }}Neighbor{{ end }}" />
+  <button type="submit" class="button">Unsubscribe</button>
+</form>
+{{ template "footer" . }}
+{{ end }}

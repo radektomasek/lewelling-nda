@@ -1,0 +1,62 @@
+{{ define "header" }}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ .Data.Title }} · {{ .SiteName }}</title>
+    <link rel="icon" href="/public/static/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/public/static/site.css?v={{ .AssetVersion }}" />
+  </head>
+  <body>
+    <header class="container header">
+      <a class="logo" href="https://lewellingmilwaukie.org/">
+        <img src="/public/static/logo.svg" width="44" height="44" alt="" />
+        <span class="wordmark">
+          <span class="names">
+            <span class="name">Lewelling</span>
+            <span class="town">Milwaukie</span>
+          </span>
+          <span class="descriptor">Neighborhood District Association</span>
+        </span>
+      </a>
+    </header>
+    <main class="message">
+      <div class="container section readable">
+{{ end }}
+
+{{ define "footer" }}
+      </div>
+    </main>
+    <footer class="footer surface-dark">
+      <div class="container columns split">
+        <div class="about lines">
+          <p>
+            <span class="wordmark">
+              <span class="names">
+                <span class="name">Lewelling</span>
+                <span class="town">Milwaukie</span>
+              </span>
+              <span class="descriptor">Neighborhood District Association</span>
+            </span>
+          </p>
+          <p>10501 SE Main St., Milwaukie, OR 97222</p>
+          <p class="email">
+            <a href="mailto:hello@lewellingmilwaukie.org">hello@lewellingmilwaukie.org</a>
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="https://lewellingmilwaukie.org/privacy">Privacy Policy</a>
+          <a href="https://lewellingmilwaukie.org/terms">Terms of Use</a>
+          <a href="https://www.milwaukieoregon.gov">City of Milwaukie</a>
+        </nav>
+      </div>
+      <div class="container closing">
+        <div class="small-print lines">
+          <p>Run by neighborhood volunteers. Not an official City of Milwaukie website.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+{{ end }}

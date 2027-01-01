@@ -11,3 +11,7 @@ for (const name of ["ci", "preview"]) {
     expect(install).toBeLessThan(use);
   });
 }
+
+test("CI is given no secrets", () => {
+  expect(readFileSync(".github/workflows/ci.yml", "utf8")).not.toMatch(/\$\{\{\s*secrets\b/);
+});
