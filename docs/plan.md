@@ -198,8 +198,10 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   2. Connect the tunnel. Admin needs an approved email at Cloudflare, then a listmonk login with two-factor.
   3. Give the signup Worker its own key to the signup API: `POST /api/public/subscription` and `GET /api/public/lists`, nothing else. Set its `HASH_KEY` as in the runbook.
   4. Open only the confirm, unsubscribe and image addresses. Block listmonk's own signup page, which would bypass our protections.
-  5. Deploy only through the protected `production` environment.
-- **Tests from outside:** admin, signup API, listmonk's signup page and database all refuse; the Worker and the confirm links work.
+     - `/public/static/` must load without the Access login. It holds the logo in the confirmation email, and the stylesheet, fonts and logo of the confirm and unsubscribe pages.
+  5. Set listmonk's `app.root_url` to its public `https://` address. The logo, confirm and unsubscribe links in the emails start with it.
+  6. Deploy only through the protected `production` environment.
+- **Tests from outside:** admin, signup API, listmonk's signup page and database all refuse; the Worker and the confirm links work; without signing in, the logo loads as a PNG from the address in a confirmation email, and that address is `https://` and public.
 - **Covers:** S1
 - **Ask first:** starts the monthly cost, adds DNS records, first production deploy
 
@@ -213,6 +215,10 @@ Closed: **Q1**, the domain is registered with Cloudflare and you own the account
   4. Set up Gmail "Send mail as" for `hello@`, with its own SMTP2GO login. You enter the password in Gmail; it never goes in the repo. Google confirmed on December 16 that this feature stays.
   5. Connect the cap alert through Cloudflare's email service. It is free to a verified address and does not use the SMTP2GO quota.
   6. Set the SMTP2GO account's contact address to the shared Gmail, so its usage alerts at 80%, 90%, 95% and 100% arrive there. No code is needed.
+  7. Recheck the four values under "Sending" in `infra/listmonk/settings.md` with SMTP2GO: `max_conns` 8, `max_msg_retries` 9, `wait_timeout` 1s and `idle_timeout` 1s. They were chosen with a mail catcher on the same machine.
+     - Measure how long a new connection and one email take. Connecting must stay well under 1 second, or every signup fails.
+     - From the time per email, work out how many people can sign up at the same moment, and compare it with the table there. A meeting with everyone on their phones is the case that matters. Don't send 50 emails to try it: they count toward the 200 a day.
+     - If a value changes, keep more tries than connections, and all tries within 9 seconds. Run `pnpm test:listmonk` again.
 - **Tests:** headers pass in Gmail and Outlook; a message to `hello@` reaches the shared inbox; an answer from Gmail shows `hello@` as sender and passes the same checks; the cap alert arrives; SMTP2GO's monthly count matches the confirmations, newsletters and replies we sent; a test newsletter to our own addresses unsubscribes in one click.
 - **Covers:** E1, E2
 - **Ask first:** DNS changes, and every address that gets a test email

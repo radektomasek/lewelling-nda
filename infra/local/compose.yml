@@ -1,0 +1,85 @@
+# listmonk, its database and a mail catcher, on this machine only. Start it with
+# "pnpm listmonk up", which also makes the passwords and applies the settings.
+#
+# No email can leave: listmonk sends to Mailpit, and "inside" has no way out.
+# Docker opens no ports on such a network, so the gateway does. It only passes
+# connections in.
+name: lewelling-listmonk
+
+services:
+  listmonk:
+    image: listmonk/listmonk:v6.2.0@sha256:f535d59e14991337a9f2d570273685378ae86b0d7698c3e00da444e3bc205286
+    networks: [inside]
+    depends_on:
+      db: { condition: service_healthy }
+      mail: { condition: service_healthy }
+    # The first two do nothing once the database is set up and current.
+    command:
+      - sh
+      - -c
+      - |
+        ./listmonk --config /custom/config.toml --install --idempotent --yes &&
+        ./listmonk --config /custom/config.toml --upgrade --yes &&
+        exec ./listmonk --config /custom/config.toml --static-dir /custom/static --i18n-dir /custom/i18n
+    environment:
+      # The image reads any LISTMONK_..._FILE from the file it names.
+      LISTMONK_db__password_FILE: /run/secrets/db-password
+      LISTMONK_ADMIN_USER: admin
+      LISTMONK_ADMIN_PASSWORD_FILE: /run/secrets/admin-password
+      TZ: Etc/UTC
+    secrets: [db-password, admin-password]
+    volumes:
+      - ../listmonk/config.toml:/custom/config.toml:ro
+      # Made by infra/listmonk/build.mjs.
+      - ../listmonk/dist/static:/custom/static:ro
+      - ../listmonk/i18n:/custom/i18n:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9000/health"]
+      start_period: 60s
+      start_interval: 1s
+
+  db:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    networks: [inside]
+    environment:
+      POSTGRES_USER: listmonk
+      POSTGRES_DB: listmonk
+      POSTGRES_PASSWORD_FILE: /run/secrets/db-password
+    secrets: [db-password]
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      # Over the network, because the server that sets up the database is not on it.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, listmonk]
+      start_period: 60s
+      start_interval: 1s
+
+  # Keeps every email and shows it. It is given no server to pass them on to.
+  mail:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    networks: [inside]
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 2s
+      start_period: 30s
+      start_interval: 1s
+
+  gateway:
+    image: nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
+    networks: [inside, outside]
+    ports:
+      - "127.0.0.1:${LISTMONK_PORT:-9000}:9000"
+      - "127.0.0.1:${MAIL_PORT:-8025}:8025"
+    volumes: [./gateway.conf:/etc/nginx/nginx.conf:ro]
+
+networks:
+  inside: { internal: true }
+  outside:
+
+volumes:
+  data:
+
+secrets:
+  db-password: { file: "${SECRETS_DIR:?start this with pnpm listmonk up}/db-password" }
+  admin-password: { file: "${SECRETS_DIR:?start this with pnpm listmonk up}/admin-password" }

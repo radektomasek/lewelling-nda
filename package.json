@@ -17,6 +17,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test --project=chromium",
     "test:visual": "sh tests/visual/docker.sh",
+    "listmonk": "node infra/local/cli.mjs",
+    "test:listmonk": "node tests/listmonk/run.mjs worker && node tests/listmonk/run.mjs browser",
+    "time:listmonk": "node tests/listmonk/run.mjs time",
     "lighthouse": "CITY_PAGE_URL=http://localhost:4332/ astro build && vite build worker && lhci collect && LIGHTHOUSE_UNINDEXED=1 lhci collect && lhci assert"
   },
   "dependencies": {

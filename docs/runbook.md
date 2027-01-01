@@ -130,6 +130,72 @@ chat or an email.
 The daily cap keeps counting, but earlier addresses are no longer recognized: for
 one day, an address can get a second confirmation email.
 
+## listmonk on your machine
+
+listmonk 6.2.0 with its database and Mailpit, which catches every email and shows it.
+Nothing can be sent to anyone: the three are on a network with no way out, and a test
+checks that. It needs Docker.
+
+```sh
+pnpm listmonk up      # start it and apply infra/listmonk/; prints the addresses
+pnpm listmonk down    # stop it, and keep its data
+pnpm listmonk erase   # stop it, and delete its data
+```
+
+- listmonk is at `http://127.0.0.1:9000/admin`, the emails at `http://127.0.0.1:8025`.
+  Neither can be opened from another computer.
+- **Passwords** are made on the first start, in `~/.config/lewelling-local/`. Sign in as
+  `admin` with the one in `admin-password`. Never copy them into the repo or a chat. If
+  you delete that folder, run `pnpm listmonk erase` too.
+- After changing a page or the email in `infra/listmonk/`, run `up` again. It puts back
+  our settings and the newsletter list's type and opt-in. It deletes no list, except
+  listmonk's two samples on a new install. Don't rename "Lewelling NDA newsletter": `up`
+  would make a second one.
+
+**The tests** use copies of their own, with new passwords every time, and delete them:
+
+```sh
+pnpm test:listmonk    # about 3 minutes; the "listmonk" job in CI does the same
+pnpm time:listmonk    # how long listmonk takes; run it with nothing else going on
+```
+
+If a run is killed halfway, the next one clears up after it.
+
+## listmonk's version
+
+**We stay on 6.2.0**, checked on 2026-12-31. It is the newest stable version. Six
+vulnerabilities published since then cover it, and only the 7.0 betas fix them:
+
+| CVE | What it is | What we do |
+| --- | --- | --- |
+| CVE-2026-128332 | Two-factor codes can be guessed without a real limit, by someone who has the password | Cloudflare Access in front of the admin |
+| CVE-2026-128333 | A password reset signs in without the two-factor code, so an admin's mailbox is enough | Cloudflare Access in front of the admin |
+| CVE-2026-138261 | Unsent newsletters can be read in the public archive | The archive is off; its addresses don't exist |
+| CVE-2026-128334 | Forged Azure bounce reports can unsubscribe or delete people | Bounce webhooks are off; the address doesn't exist |
+| CVE-2026-137575 | An admin limited to some lists can change other subscribers by importing a file | No limited accounts |
+| CVE-2026-150444 | A made-up sign-in link can lead an admin to another website afterwards | Cloudflare Access; sign in only from a bookmark |
+
+**Why that is acceptable:** none of them lets a stranger straight in, two need features
+we don't use, and the others need an admin's password, mailbox, account or click. The
+alternative is a beta with a new admin and breaking changes. It holds only with these
+rules:
+
+1. **Required in P10: Cloudflare Access covers all of `/admin`**, including `/admin/login`,
+   `/admin/login/twofa`, `/admin/forgot` and `/admin/reset`, and listmonk's `/api` except
+   the two addresses the signup Worker uses. Access is the real lock. listmonk's own
+   two-factor stays on, as a weak second one.
+2. **Every admin is fully trusted** while we are on 6.2.0. Make no accounts with fewer
+   rights: they would not hold.
+3. **Before launch, look for a stable 7.0**, and for new advisories:
+   <https://github.com/knadh/listmonk/releases> and
+   <https://github.com/knadh/listmonk/security/advisories>. The six above were not on
+   that second page, so search <https://nvd.nist.gov> for "listmonk" as well.
+
+**To change the version**, set the image and its digest in `infra/local/compose.yml`, read
+the release notes, and run `pnpm test:listmonk`. One test, "known limitation", should then
+fail if the confirmation email's unsubscribe header was fixed. 7.0 changes the settings,
+the sign-in pages and `app.from_email`.
+
 ## After any change to listmonk's settings
 
 The signup Worker notices when the newsletter list is deleted, archived or made

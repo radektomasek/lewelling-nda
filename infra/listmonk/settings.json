@@ -1,0 +1,21 @@
+{
+  "app.site_name": "Lewelling NDA",
+  "app.from_email": "Lewelling NDA <hello@lewellingmilwaukie.org>",
+  "app.lang": "lnda",
+  "app.enable_public_subscription_page": true,
+  "app.send_optin_confirmation": true,
+  "app.show_optin_page": true,
+  "app.enable_public_archive": false,
+  "app.enable_public_archive_rss_content": false,
+  "app.check_updates": false,
+  "privacy.disable_tracking": true,
+  "privacy.individual_tracking": false,
+  "privacy.record_optin_ip": false,
+  "privacy.unsubscribe_header": true,
+  "privacy.allow_preferences": true,
+  "privacy.allow_blocklist": false,
+  "privacy.allow_export": false,
+  "privacy.allow_wipe": false,
+  "bounce.enabled": false,
+  "bounce.webhooks_enabled": false
+}

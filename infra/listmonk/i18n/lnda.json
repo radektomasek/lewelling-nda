@@ -1,0 +1,14 @@
+{
+  "_.code": "lnda",
+  "_.name": "English (Lewelling NDA)",
+  "subscribers.optinSubject": "Confirm your Lewelling newsletter signup",
+  "public.confirmOptinSubTitle": "Confirm your subscription",
+  "public.subConfirmedTitle": "You're subscribed",
+  "public.subConfirmed": "Thanks for confirming. The next newsletter will come to your inbox.",
+  "public.noSubTitle": "Nothing to confirm",
+  "public.noSubInfo": "This address is already confirmed, or it was unsubscribed.",
+  "public.unsubscribeTitle": "Unsubscribe",
+  "public.prefsSaved": "You're unsubscribed and won't get our newsletter any more. You can sign up again at any time.",
+  "public.unsubbedTitle": "Done",
+  "public.unsubbedInfo": "You're unsubscribed and won't get our newsletter any more. You can sign up again at any time."
+}
