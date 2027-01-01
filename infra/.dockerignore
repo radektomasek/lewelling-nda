@@ -1,0 +1,4 @@
+# What the image of infra/fly/Dockerfile is not given.
+local
+fly/fly.toml
+**/*.md

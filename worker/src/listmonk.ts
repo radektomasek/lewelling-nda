@@ -16,15 +16,31 @@ export const patience = 10_000;
 export interface Listmonk {
   url: string;
   list: string;
+  /** For the live listmonk, which is behind Cloudflare Access. */
+  token?: { id: string; secret: string } | undefined;
+}
+
+/** Sent with every request. */
+function headersFor({ token }: Listmonk): Record<string, string> {
+  return {
+    // A Worker names none by itself, and Cloudflare may refuse a request without one.
+    "User-Agent": "lewellingmilwaukie.org signup",
+    ...(token && { "CF-Access-Client-Id": token.id, "CF-Access-Client-Secret": token.secret }),
+  };
 }
 
 /**
  * Whether our list is there to join. With a wrong or deleted list, listmonk
  * answers a new address as it answers a subscribed one, and sends nothing.
  */
-export async function listed({ url, list }: Listmonk, signal: AbortSignal): Promise<boolean> {
+export async function listed(listmonk: Listmonk, signal: AbortSignal): Promise<boolean> {
+  const { url, list } = listmonk;
   try {
-    const response = await fetch(new URL("/api/public/lists", url), { redirect: "manual", signal });
+    const response = await fetch(new URL("/api/public/lists", url), {
+      headers: headersFor(listmonk),
+      redirect: "manual",
+      signal,
+    });
     if (response.status !== 200) {
       await response.body?.cancel();
       console.error(`listmonk answered ${response.status} when asked for its lists`);
@@ -43,15 +59,16 @@ export async function listed({ url, list }: Listmonk, signal: AbortSignal): Prom
 }
 
 export async function subscribe(
-  { url, list }: Listmonk,
+  listmonk: Listmonk,
   email: string,
   name: string,
   signal: AbortSignal,
 ): Promise<Outcome> {
+  const { url, list } = listmonk;
   try {
     const response = await fetch(new URL("/api/public/subscription", url), {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...headersFor(listmonk), "Content-Type": "application/json" },
       body: JSON.stringify({ email, name, list_uuids: [list] }),
       // A redirect is a login page or a wrong address, never a signup.
       redirect: "manual",

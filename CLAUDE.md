@@ -26,6 +26,7 @@ Astro (static, server island for the meeting date), Svelte + TypeScript for the 
 - Fonts self-hosted as woff2. Art in SVG.
 - This repo is public: no secrets, subscriber data, database dumps or personal names, emails or phones (anonymize test fixtures).
 - Ask before anything that costs money, changes DNS, deploys to production or sends email to real people.
+- For scratch copies, use a new `mktemp -d` folder, and never `rm -rf` a path built from variables.
 
 ## How we work
 1. One phase at a time, from the approved plan. One branch and pull request per phase.

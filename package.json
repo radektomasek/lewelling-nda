@@ -12,6 +12,7 @@
     "build": "astro build",
     "build:signup": "vite build worker",
     "deploy:signup": "vite build worker && cd worker && cf deploy --prebuilt",
+    "deploy:listmonk": "node infra/listmonk/build.mjs && fly deploy infra --config fly/fly.toml --dockerfile fly/Dockerfile --local-only --no-public-ips --ha=false",
     "preview": "astro preview",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json && tsc -p worker --noEmit",
     "test": "vitest run",
@@ -20,6 +21,8 @@
     "listmonk": "node infra/local/cli.mjs",
     "test:listmonk": "node tests/listmonk/run.mjs worker && node tests/listmonk/run.mjs browser",
     "time:listmonk": "node tests/listmonk/run.mjs time",
+    "test:fly": "vitest run --config vitest.fly.config.ts image",
+    "test:outside": "vitest run --config vitest.fly.config.ts outside",
     "lighthouse": "CITY_PAGE_URL=http://localhost:4332/ astro build && vite build worker && lhci collect && LIGHTHOUSE_UNINDEXED=1 lhci collect && lhci assert"
   },
   "dependencies": {

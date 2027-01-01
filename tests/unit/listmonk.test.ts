@@ -80,6 +80,26 @@ test("listmonk tries more often than it has mail connections", () => {
   expect(smtp.max_msg_retries).toBeGreaterThan(smtp.max_conns);
 });
 
+const live = JSON.parse(read("infra/fly/live.json")) as Record<string, unknown>;
+
+// P11 replaces this with SMTP2GO.
+test("the live listmonk can email nobody, and is otherwise set to send as tested", () => {
+  const { password, ...server } = (live["smtp"] as Record<string, unknown>[])[0] ?? {};
+  expect(live["smtp"]).toHaveLength(1);
+  expect(password).toBe("");
+  expect(server).toEqual({ ...smtp, host: "127.0.0.1", port: 1 });
+});
+
+test("the live listmonk is the version we test, and keeps our settings", () => {
+  const image = /listmonk\/listmonk:\S+/;
+  expect(image.exec(read("infra/fly/Dockerfile"))?.[0]).toBe(image.exec(compose)?.[0]);
+  for (const key of Object.keys(live)) expect(settings).not.toHaveProperty(key);
+  for (const from of read("infra/fly/Dockerfile").match(/^FROM .+/gm) ?? []) {
+    expect(from).toMatch(/@sha256:[0-9a-f]{64}( AS \w+)?$/);
+  }
+  expect(read("infra/fly/prepare.sql")).toContain(`'${newsletter.name}'`);
+});
+
 const samples = [
   { id: 1, name: "Default list" },
   { id: 2, name: "Opt-in list" },

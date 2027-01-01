@@ -38,7 +38,7 @@ Where the logo and the labeled Menu button don't fit on one row (under 400px), t
 
 Plus links to Privacy Policy, Terms of Use and City of Milwaukie, and the line "Run by neighborhood volunteers. Not an official City of Milwaukie website." *(proposed; not in the design)*
 
-Page text comes from the design, except the legal pages, which come from `privacy.md` and `terms.md` (effective 2026-12-28, approved). There are seven neighborhood associations (confirmed).
+Page text comes from the design, except the legal pages, which come from `privacy.md` (effective 2027-01-01) and `terms.md` (effective 2026-12-28), both approved. There are seven neighborhood associations (confirmed).
 
 The line above the main heading reads "Lewelling · Milwaukie · Oregon". *(differs from the design, which has "Lewelling · Milwaukie, Oregon")* The top bar keeps "Milwaukie, Oregon".
 

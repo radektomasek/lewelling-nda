@@ -1,0 +1,27 @@
+# The one machine on Fly.io: listmonk and its tunnel. docs/runbook.md says how to
+# deploy it. There is no [http_service] and no [[services]] on purpose: nothing may
+# reach it but the tunnel, so it must never get a public address.
+app = "lewelling-listmonk"
+primary_region = "sjc"
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[env]
+# Cloudflare Access: the team's name, and the "AUD tag" of each of its two
+# applications. Not secret. The machine does not start without them.
+ACCESS_TEAM = ""
+ACCESS_ADMIN_AUD = ""
+ACCESS_SIGNUP_AUD = ""
+
+# Pictures for newsletters. Everything else is in the database.
+[[mounts]]
+source = "uploads"
+destination = "/uploads"
+initial_size = "1gb"
+
+[[restart]]
+policy = "always"
+
+[[vm]]
+size = "shared-cpu-1x"
+memory = "512mb"

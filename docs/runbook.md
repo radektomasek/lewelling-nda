@@ -1,6 +1,7 @@
 # Runbook
 
-Started in P5. It covers the preview site; later steps add the rest.
+Started in P5. It covers the preview site, listmonk on your machine and the live
+listmonk; later steps add the rest.
 
 **This repo is public.** Never write a token, an account ID or anyone's name or
 email here.
@@ -81,14 +82,15 @@ deployed. If there is none yet, Cloudflare refuses to publish the site.
 ```sh
 pnpm check && pnpm test
 pnpm exec cf auth login
-pnpm deploy:signup --dry-run   # shows what would be sent, and sends nothing
+pnpm deploy:signup --dry-run
 pnpm deploy:signup
 pnpm exec cf auth logout
 ```
 
-The dry run must list `DAILY_CAP` and `MIN_ANSWER_MS`, and nothing else.
-`LISTMONK_URL` there means that a test setting is still in your terminal: close
-it and use a new one.
+The dry run shows what would be sent, and sends nothing. It must list `DAILY_CAP`,
+`MIN_ANSWER_MS` and `SIGNUPS_OPEN (false)`, and nothing else. `LISTMONK_URL` there
+means that a test setting, or `SITE=live`, is still in your terminal: close it and use a
+new one.
 
 - **A pull request's preview uses the signup Worker that is deployed**, not its
   own. Its changes to `worker/` are tested in CI, in Cloudflare's local runtime.
@@ -109,26 +111,40 @@ hashes can find the addresses by trying them. **The preview needs none.** A
 signup Worker with a listmonk (from P10 on) accepts nothing without one, and its
 log then says so. It must be at least 32 random bytes in hex.
 
-**Make and set it** in your own terminal, not in a chat or through an AI tool.
-Export that Worker's `LISTMONK_URL` and `LISTMONK_LIST` first. The key goes from
-`openssl` to Cloudflare through a private temporary file outside the repo, and is
-never shown:
+**It is set for the first time** in step 12 of "The live listmonk".
+
+**Replace it** if someone may have seen it, or it is lost. Use your own terminal, not a
+chat or an AI tool. This deploys the live signup Worker, `lewelling-signup`, so do it from
+`main`. `SITE=live` is what chooses that Worker: without it, these commands are about the
+preview's. The key goes from `openssl` to Cloudflare through a private temporary file
+outside the repo, and is never shown:
+
+```sh
+git switch main && git pull && pnpm install --frozen-lockfile
+pnpm exec cf auth login
+list=$(gh variable get LISTMONK_LIST --env production)
+SITE=live LISTMONK_LIST=$list pnpm build:signup &&
+  jq -r .name worker/.cloudflare/output/v1/workers/default/worker.config.json
+```
+
+**Go on only if that ends with `lewelling-signup`.** The other secrets stay as they are.
+The list near the end shows only the names of the secrets:
 
 ```sh
 secrets=$(mktemp)
 printf '{"HASH_KEY":"%s"}' "$(openssl rand -hex 32)" > "$secrets"
-pnpm deploy:signup --secrets-file "$secrets"
+SITE=live LISTMONK_LIST=$list pnpm deploy:signup --secrets-file "$secrets"
 rm "$secrets"
-pnpm exec cf workers secrets list --worker <WORKER_NAME>   # names only
+pnpm exec cf workers secrets list --worker lewelling-signup
+pnpm exec cf auth logout
 ```
+
+The daily cap keeps counting, but earlier addresses are no longer recognized: for one day,
+an address can get a second confirmation email.
 
 **Keep it in Cloudflare only.** Don't make a copy: Cloudflare never shows it
 again, and nothing needs it back. Never put it in the repo, `.env`, GitHub, a
 chat or an email.
-
-**Replace it** with the same commands if someone may have seen it, or it is lost.
-The daily cap keeps counting, but earlier addresses are no longer recognized: for
-one day, an address can get a second confirmation email.
 
 ## listmonk on your machine
 
@@ -136,10 +152,13 @@ listmonk 6.2.0 with its database and Mailpit, which catches every email and show
 Nothing can be sent to anyone: the three are on a network with no way out, and a test
 checks that. It needs Docker.
 
+`up` starts it, applies `infra/listmonk/` and prints the addresses. `down` stops it and
+keeps its data. `erase` stops it and deletes its data.
+
 ```sh
-pnpm listmonk up      # start it and apply infra/listmonk/; prints the addresses
-pnpm listmonk down    # stop it, and keep its data
-pnpm listmonk erase   # stop it, and delete its data
+pnpm listmonk up
+pnpm listmonk down
+pnpm listmonk erase
 ```
 
 - listmonk is at `http://127.0.0.1:9000/admin`, the emails at `http://127.0.0.1:8025`.
@@ -152,18 +171,291 @@ pnpm listmonk erase   # stop it, and delete its data
   listmonk's two samples on a new install. Don't rename "Lewelling NDA newsletter": `up`
   would make a second one.
 
-**The tests** use copies of their own, with new passwords every time, and delete them:
+**The tests** use copies of their own, with new passwords every time, and delete them.
+`test:listmonk` takes about 3 minutes, and the "listmonk" job in CI does the same.
+`time:listmonk` measures how long listmonk takes: run it with nothing else going on.
 
 ```sh
-pnpm test:listmonk    # about 3 minutes; the "listmonk" job in CI does the same
-pnpm time:listmonk    # how long listmonk takes; run it with nothing else going on
+pnpm test:listmonk
+pnpm time:listmonk
 ```
 
 If a run is killed halfway, the next one clears up after it.
 
+## The live listmonk
+
+Written in P10, step 1. **Nothing here has been run yet**: steps 2 to 12 below do that,
+and correct this page where it is wrong.
+
+One machine on Fly.io, `lewelling-listmonk` in San José (`sjc`), runs listmonk and the
+Cloudflare tunnel to it. The database is a Fly Managed Postgres cluster of its own, with
+Postgres 17. Everything is in `infra/fly/`.
+
+| Address | Who gets in |
+| --- | --- |
+| `news.lewellingmilwaukie.org` | Everyone, but only to the confirm and unsubscribe pages, their styles and logo, and newsletter pictures |
+| `admin.lewellingmilwaukie.org` | People whom Cloudflare Access lets in, who then sign in to listmonk |
+| `admin.…/api/public/lists` and `/subscription` | The signup Worker, with its Access service token |
+
+- **There is no other way in.** The machine has no public address, and listmonk answers
+  only inside it, so not on Fly's private network either.
+- **The rules are in `infra/fly/tunnel.yml`.** The tunnel also checks Cloudflare's signed
+  pass itself: if an Access application is deleted, the admin closes instead of opening.
+- **Every start puts back our settings**, from `infra/listmonk/settings.json` and
+  `infra/fly/live.json`. Change those files, not the settings page.
+- **Until P11 it can email nobody**, and the live signup Worker answers every signup with
+  an error: `SIGNUPS_OPEN` in `worker/cloudflare.config.ts` is off.
+
+`test:fly` tests the image and the tunnel's rules, in Docker, in about 40 seconds.
+`test:outside` tests the real addresses, from outside.
+
+```sh
+pnpm test:fly
+pnpm test:outside
+```
+
+**Cost**, in San José for 30 days, from Fly's price pages on 2027-01-01: machine with
+512 MB $4.41, database $4.00, 1 GB volume $0.15. Together **$8.56**. Fly's free $5 does
+not apply: that plan is for personal organizations, and ends for a month that goes over $5.
+
+### Set it up once
+
+Use **your own terminal**. Not the chat with an AI tool, and not its `!` prefix, which
+shows it what a command prints. Written as they are here, none of these commands shows a
+password or a token, so don't shorten them.
+
+1. **Bring the tools up to date:** `fly version upgrade` (0.5.46 or later), then
+   `gh auth login`. You also need `jq`: if `jq --version` finds none, `brew install jq`.
+2. **GitHub:** Settings > Environments > new environment `production`. Required reviewer:
+   you. Deployment branches: `main` only. Turn off "Allow administrators to bypass". Leave
+   "Prevent self-review" off while you are the only reviewer.
+3. **Cloudflare Access.** In Zero Trust, choose the Free plan and a team name without
+   anyone's name in it. It asks for payment details, and charges nothing. Then:
+   - Integrations > Identity providers: add **One-time PIN**. It is no longer there by
+     itself.
+   - Service credentials: make a service token `lewelling-signup`, for 1 year. Its secret
+     is shown once: put it in your password manager, and note the expiry date there.
+   - Application **listmonk admin**: self-hosted, `admin.lewellingmilwaukie.org`, no path.
+     One policy, Allow, with the email address of each admin. Login method: One-time PIN.
+   - Application **listmonk signup API**: self-hosted, with two addresses,
+     `admin.lewellingmilwaukie.org/api/public/lists` and
+     `admin.lewellingmilwaukie.org/api/public/subscription`. One policy, **Service Auth**,
+     with that token.
+   - Put the team name and the "AUD tag" of each application in `infra/fly/fly.toml`. They
+     are not secret.
+4. **Fly.io: an organization of its own**, so that no other app is on the same private
+   network. Add your card to it in the dashboard, under Billing.
+
+   ```sh
+   fly orgs create lewelling-nda
+   ```
+
+5. **The app, the volume and the database. The cost starts here.**
+
+   ```sh
+   fly apps create lewelling-listmonk --org lewelling-nda
+   fly volumes create uploads --app lewelling-listmonk --region sjc --size 1
+   fly mpg create --name lewelling-listmonk --org lewelling-nda --region sjc \
+     --plan dev-256 --pg-major-version 17 --json | jq -r .id
+   fly mpg attach <CLUSTER_ID> --app lewelling-listmonk --hide-connection-string
+   ```
+
+   The third shows only the database's ID, which the fourth needs. If it shows no ID, don't
+   run it again: that could make a second database, which costs money too. Look with
+   `fly mpg list --org lewelling-nda`.
+
+6. **The tunnel**, with its rules in our files (`local`), not in Cloudflare's dashboard.
+
+   ```sh
+   pnpm exec cf auth login
+   pnpm exec cf tunnels create --name lewelling-listmonk --config-source local | jq -r .id
+   printf 'TUNNEL_TOKEN=%s\n' "$(pnpm exec cf tunnels token get <TUNNEL_ID> | jq -r .)" |
+     fly secrets import --stage --app lewelling-listmonk
+   ```
+
+7. **The admin's password.** Make one of 32 letters and digits in your password manager.
+   Without it the machine refuses to start: listmonk would let its first visitor become
+   the admin.
+
+   ```sh
+   printf 'Password: '; read -rs password; echo
+   printf 'LISTMONK_ADMIN_USER=admin\nLISTMONK_ADMIN_PASSWORD=%s\n' "$password" |
+     fly secrets import --stage --app lewelling-listmonk
+   unset password
+   ```
+
+8. **The deploy token**, for this one app. Fly cannot limit a token to a database.
+
+   ```sh
+   fly tokens create deploy --app lewelling-listmonk --name github --expiry 8760h |
+     gh secret set FLY_API_TOKEN --env production
+   ```
+
+9. **Deploy:** on GitHub, Actions > Deploy > `listmonk`, and approve it. Then check, before
+   there is any address. The list of IP addresses must be empty, and the log must say
+   "listmonk and the tunnel are running":
+
+   ```sh
+   fly ips list --app lewelling-listmonk
+   fly logs --app lewelling-listmonk
+   ```
+
+   The log also names `LISTMONK_LIST`. Save it on GitHub as a **variable** of the
+   `production` environment. Then remove the admin's password from Fly:
+
+   ```sh
+   fly secrets unset LISTMONK_ADMIN_USER LISTMONK_ADMIN_PASSWORD --app lewelling-listmonk
+   ```
+
+10. **Cloudflare, so that email apps can unsubscribe people.** Security > Settings: turn
+    **Bot Fight Mode** off. It is for the whole domain; the free plan cannot leave out one
+    address. Rules > Configuration Rules, a new rule that turns off **Browser Integrity
+    Check** and **Email Obfuscation** when:
+
+    ```
+    (http.host eq "news.lewellingmilwaukie.org") or (http.host eq
+    "admin.lewellingmilwaukie.org" and starts_with(http.request.uri.path, "/api/public/"))
+    ```
+
+11. **DNS. This opens the addresses**, so do it last. Add two CNAME records, `news` and
+    `admin`, both to `<TUNNEL_ID>.cfargotunnel.com`, proxied. Then at once open
+    `https://admin.lewellingmilwaukie.org/admin`, sign in, and turn on two-factor in your
+    listmonk profile.
+12. **The live Workers.** GitHub's token cannot create Workers, so the first time deploy
+    them yourself. Type the service token when asked:
+
+    ```sh
+    export SITE=live LISTMONK_LIST=<FROM_THE_LOG>
+    secrets=$(mktemp)
+    printf 'Client ID: '; read -r id; printf 'Client secret: '; read -rs secret; echo
+    printf '{"HASH_KEY":"%s","ACCESS_CLIENT_ID":"%s","ACCESS_CLIENT_SECRET":"%s"}' \
+      "$(openssl rand -hex 32)" "$id" "$secret" > "$secrets"
+    pnpm deploy:signup --secrets-file "$secrets"
+    rm "$secrets"; unset id secret
+    pnpm build && pnpm exec cf deploy --prebuilt
+    unset SITE LISTMONK_LIST
+    pnpm exec cf auth logout
+    ```
+
+    Then make GitHub's token as for the preview, for `lewelling` and `lewelling-signup`
+    only, for 1 year. Put it in the `production` environment as `CLOUDFLARE_API_TOKEN`,
+    with `CLOUDFLARE_ACCOUNT_ID`.
+
+    **The live site has no address yet**, so nobody can see it. To look at it before the
+    launch, first protect the Worker `lewelling` with Access (its Access tab, All traffic),
+    and only then set `workersDev` to `true` for it in `cloudflare.config.ts`.
+
+### Test it from outside
+
+```sh
+DATABASE_HOST=direct.<CLUSTER_ID>.flympg.net \
+  UNSUBSCRIBE=/subscription/<CAMPAIGN_UUID>/<SUBSCRIBER_UUID> pnpm test:outside
+```
+
+For `UNSUBSCRIBE`, use listmonk's own sample campaign and its made-up subscriber
+`john@example.com`: add that one to the newsletter list and to the campaign's list first, and
+check afterwards that it is unsubscribed. Then delete both made-up subscribers.
+
+### If you lose your two-factor device
+
+**Before it happens**, so that you can still get in:
+
+- Save the recovery codes of **Fly.io, Cloudflare, GitHub and the email account** that gets
+  the Access codes. Keep them in your password manager and once on paper, and not only on
+  the phone that makes the codes.
+- Give Cloudflare and GitHub a second method, such as a security key.
+
+**listmonk has no recovery codes.** Turn its two-factor off from the machine:
+
+1. Sign in to Fly.io, with a recovery code if that used the same device: `fly auth login`.
+2. Turn it off for your listmonk username. This also signs everybody out, and so whoever
+   has the device:
+
+   ```sh
+   fly ssh console --app lewelling-listmonk --command "twofa-off admin"
+   ```
+
+3. Sign in at `https://admin.lewellingmilwaukie.org/admin` and **turn two-factor on again at
+   once**, with the new device.
+4. If the device was lost or stolen, not just broken: change your listmonk password, in
+   Zero Trust revoke your Access sessions, and remove the device from your Fly.io,
+   Cloudflare, GitHub and email accounts.
+
+Cloudflare Access itself asks for no device, only for a code sent to your email. **If you
+cannot get into Fly.io either**, use its account recovery. Until a second person is an
+admin (P13), nobody else can help.
+
+### Tokens that expire
+
+| What | Lasts | When it expires |
+| --- | --- | --- |
+| Access service token `lewelling-signup` | 1 year | **Every signup fails.** Refresh it in Zero Trust before that; its secret stays the same |
+| Fly.io deploy token | 1 year | Deploys fail. Make a new one, as in step 8 |
+| Cloudflare deploy token | 1 year | Deploys fail. Make a new one, as in step 12 |
+
+### Take it all down
+
+Do it in this order, in one go. Whoever signs up, confirms or unsubscribes after step 1 is
+missing from the file.
+
+1. **If real people are on the list, export them first**, while the admin can still be
+   reached. Step 4 cannot be undone, and Fly does not say whether its own backups outlive
+   the database. Sign in to listmonk, then open this address, which downloads a file:
+
+   ```
+   https://admin.lewellingmilwaukie.org/api/subscribers/export?list_id=<LIST_ID>&subscription_status=confirmed
+   ```
+
+   `<LIST_ID>` is the newsletter list's `id` at `/api/lists`, on the same host. Don't use
+   the plain export: it also holds people who unsubscribed or never confirmed, and does not
+   say who they are. Open the file and compare its number of people with listmonk's. Keep it
+   somewhere private, never in this repo.
+2. **Revoke the tokens**, so that nothing can be deployed again. Fly's first, because its
+   list needs the app. The ID to revoke is that of "github":
+
+   ```sh
+   fly tokens list --app lewelling-listmonk
+   fly tokens revoke <ID>
+   ```
+
+   In Cloudflare, delete the deploy token and the Access service token `lewelling-signup`:
+   from then on every signup gets an error. Then delete GitHub's `production` environment.
+3. **Delete the addresses**: the `news` and `admin` DNS records.
+4. **Delete the app, then the database.** The first command deletes the machine, the volume
+   and the secrets along with the app, but not the database. The second shows the
+   database's ID, for the third:
+
+   ```sh
+   fly apps destroy lewelling-listmonk
+   fly mpg list --org lewelling-nda
+   fly mpg destroy <CLUSTER_ID>
+   ```
+
+5. In Cloudflare, delete the tunnel, both Access applications, and the Workers `lewelling`
+   and then `lewelling-signup`.
+6. Check Fly's Billing page the next day. Charges are for the time used. Stopping the
+   machine is not enough: the database still costs $4, and the volume $0.15.
+
+## Who owns each account
+
+This repo is public, so this says which role, never a name, an email address or a
+password. **Keep the names, and where the recovery codes are, in a private document that
+the co-chairs can open.**
+
+| Account | Owner | What depends on it |
+| --- | --- | --- |
+| Domain `lewellingmilwaukie.org` | The maintainer, in the same Cloudflare account | Every address, and all email. It must renew every year |
+| Cloudflare | The maintainer | The site, signups, DNS, the tunnel and who gets into listmonk |
+| Fly.io, organization `lewelling-nda` | The maintainer, with their card | listmonk, and the database with all subscribers |
+| GitHub, this repo | The maintainer | The code, and deploys |
+| listmonk, user `admin` | The maintainer | Newsletters and subscribers |
+
+All of these are one person's until a second admin is added (P13). SMTP2GO, the shared
+Gmail and Plausible are added to this table when they are set up, in P11 and P13.
+
 ## listmonk's version
 
-**We stay on 6.2.0**, checked on 2026-12-31. It is the newest stable version. Six
+**We stay on 6.2.0**, checked on 2027-01-01. It is the newest stable version. Six
 vulnerabilities published since then cover it, and only the 7.0 betas fix them:
 
 | CVE | What it is | What we do |
@@ -191,8 +483,9 @@ rules:
    <https://github.com/knadh/listmonk/security/advisories>. The six above were not on
    that second page, so search <https://nvd.nist.gov> for "listmonk" as well.
 
-**To change the version**, set the image and its digest in `infra/local/compose.yml`, read
-the release notes, and run `pnpm test:listmonk`. One test, "known limitation", should then
+**To change the version**, set the image and its digest in `infra/local/compose.yml` and
+`infra/fly/Dockerfile`, read the release notes, and run `pnpm test:listmonk` and
+`pnpm test:fly`. One test, "known limitation", should then
 fail if the confirmation email's unsubscribe header was fixed. 7.0 changes the settings,
 the sign-in pages and `app.from_email`.
 

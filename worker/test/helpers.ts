@@ -26,12 +26,14 @@ export const known = () => Response.json({ data: { has_optin: false } });
 
 export const listmonk = {
   /** What it was asked to add. */
-  calls: [] as { url: string; body: { email: string; name: string; list_uuids: string[] } }[],
+  calls: [] as { url: string; headers: Headers; body: { email: string; name: string; list_uuids: string[] } }[],
   /** The addresses it sent an email to. */
   emails: [] as string[],
   reply: sent as Reply,
   /** How often it was asked for its lists, and what it says. */
   checks: 0,
+  /** The headers of the last such request. */
+  checked: new Headers(),
   lists: lists as () => Response | Promise<Response>,
 };
 
@@ -51,6 +53,7 @@ export const configured: Env = {
   DAILY_CAP: 50,
   // The tests of the wait set their own.
   MIN_ANSWER_MS: 0,
+  SIGNUPS_OPEN: true,
   LISTMONK_URL: "https://listmonk.example",
   LISTMONK_LIST: list,
   // For tests only. A real one is random: see docs/runbook.md.
@@ -77,10 +80,11 @@ beforeEach(() => {
     const request = new Request(input as RequestInfo, init as RequestInit);
     if (request.method === "GET" && new URL(request.url).pathname === "/api/public/lists") {
       listmonk.checks++;
+      listmonk.checked = request.headers;
       return listmonk.lists();
     }
     const body = await request.json<(typeof listmonk.calls)[number]["body"]>();
-    listmonk.calls.push({ url: request.url, body });
+    listmonk.calls.push({ url: request.url, headers: request.headers, body });
     const response = await listmonk.reply(body.email, init?.signal);
     const answer = await response
       .clone()

@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-effectiveDate: 2026-12-28
+effectiveDate: 2027-01-01
 ---
 
 This policy explains what the Lewelling Neighborhood District Association ("the Association", "we") collects when you use this website and subscribe to our newsletter, and what we do with it.
@@ -9,7 +9,8 @@ This policy explains what the Lewelling Neighborhood District Association ("the 
 
 - **Email address**, which is required to send you the newsletter.
 - **Full name**, if you choose to give it.
-- **Basic technical data**, such as IP address, browser type and time of signup, used to keep the form secure and to record that you asked to subscribe.
+- **Time of signup**, to record when you asked to subscribe.
+- **Scrambled codes** made from your email address and IP address, used to prevent spam and repeat signups. We delete the email code after 24 hours and the IP code after 10 minutes. The codes do not show the addresses, and we do not store your IP address itself. Cloudflare can restore deleted codes for up to 30 days.
 - **Visit statistics**, such as pages viewed and signups, counted without cookies. They do not include your name or email address.
 
 We do not track whether you open our newsletters or which links you click.
@@ -24,8 +25,8 @@ We do not track whether you open our newsletters or which links you click.
 
 We do not sell or rent your information, and we do not share it for advertising. These providers process it for us:
 
-- **Cloudflare** hosts the website, protects the signup form, forwards our email and stores encrypted backups.
-- **Fly.io** runs our newsletter software and database.
+- **Cloudflare** hosts the website and signup form, and passes requests to our newsletter software, including when you confirm or unsubscribe. It also protects them from abuse, forwards our email and stores encrypted backups. To do this, it handles your IP address and browser details.
+- **Fly.io** runs our newsletter software and database, and keeps a daily backup of the database for 1 day.
 - **SMTP2GO** delivers our email.
 - **Plausible** provides visit statistics.
 - **Google** (Gmail) holds the messages you send us.

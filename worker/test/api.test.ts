@@ -1,8 +1,9 @@
 /* What the API answers, and what it refuses before listmonk is asked. */
 import { expect, test } from "vitest";
+import type { Env } from "../src/env";
 import {
   alerts, configured, crowd, known, later, listmonk, lists, logged, newIp, plainSignUp, send, sent,
-  signUp, site, slowSignUp, whole,
+  signUp, signups, site, slowSignUp, whole,
 } from "./helpers";
 
 test("200: a new address is passed to listmonk, trimmed", async () => {
@@ -12,6 +13,7 @@ test("200: a new address is passed to listmonk, trimmed", async () => {
   expect(listmonk.calls).toEqual([
     {
       url: "https://listmonk.example/api/public/subscription",
+      headers: expect.any(Headers),
       body: {
         email: "Name@Example.com",
         name: "Test Neighbor",
@@ -406,6 +408,68 @@ for (const [what, key] of [
     expect(logged.text).not.toContain(key);
   });
 }
+
+// --- Closed, as on the live site until P11 ---
+
+// Only true itself opens them. A setting that was mistyped must not.
+for (const value of [false, undefined, "false", "no", "off", "False", 1, "true"]) {
+  test(`with SIGNUPS_OPEN ${JSON.stringify(value) ?? "missing"}, nothing looks accepted or is sent`, async () => {
+    const { SIGNUPS_OPEN: _, ...rest } = configured;
+    const env = (value === undefined ? rest : { ...rest, SIGNUPS_OPEN: value }) as Env;
+    for (const fields of [{}, { website: "https://spam.example" }, { seconds: 0 }]) {
+      const response = await signUp(fields, { env });
+      expect(response.status).toBe(502);
+      expect(await response.json()).toEqual({ ok: false });
+    }
+    expect((await signUp({ email: "nope", website: "x" }, { env })).status).toBe(400);
+    for (const fields of [{}, { website: "https://spam.example" }, { email: "nope" }]) {
+      const response = await plainSignUp(fields as Record<string, string>, { env });
+      expect(response.headers.get("Location")).toBe("/signup-problem");
+    }
+    expect(listmonk.calls).toEqual([]);
+    // No place is taken, and nobody is told of a signup.
+    expect(await signups().full(1)).toMatchObject({ full: false });
+    expect(alerts.sent).toEqual([]);
+  });
+}
+
+test("while signups are closed, the log says whether listmonk can be reached", async () => {
+  const env = { ...configured, SIGNUPS_OPEN: false };
+  await signUp({}, { env });
+  expect(logged.text).toContain("signups are closed; the newsletter list was found");
+  listmonk.lists = () => new Response(null, { status: 403 });
+  expect((await signUp({}, { env })).status).toBe(502);
+  expect(logged.text).toContain("the newsletter list was not found");
+});
+
+test("closed, the rate limit still protects listmonk", async () => {
+  const [env, ip] = [{ ...configured, SIGNUPS_OPEN: false }, newIp()];
+  for (let i = 0; i < 20; i++) await signUp({}, { env, ip });
+  expect((await signUp({}, { env, ip })).status).toBe(429);
+  expect(listmonk.checks).toBe(20);
+});
+
+// --- Cloudflare Access, in front of the live listmonk ---
+
+test("the service token goes with both requests, and never into an answer or the log", async () => {
+  const env = { ...configured, ACCESS_CLIENT_ID: "the-id", ACCESS_CLIENT_SECRET: "the-secret" };
+  const answer = await whole(await signUp({}, { env }));
+  expect(answer.status).toBe(200);
+  for (const headers of [listmonk.checked, listmonk.calls[0]?.headers]) {
+    expect(headers?.get("CF-Access-Client-Id")).toBe("the-id");
+    expect(headers?.get("CF-Access-Client-Secret")).toBe("the-secret");
+    expect(headers?.get("User-Agent")).toBe("lewellingmilwaukie.org signup");
+  }
+  // What Access says to a wrong or expired token.
+  listmonk.lists = () => new Response("the-secret", { status: 403 });
+  expect((await signUp({}, { env })).status).toBe(502);
+  expect(JSON.stringify(answer) + logged.text).not.toMatch(/the-(id|secret)/);
+});
+
+test("without a whole service token, none is sent", async () => {
+  await signUp({}, { env: { ...configured, ACCESS_CLIENT_ID: "the-id" } });
+  expect(listmonk.calls[0]?.headers.has("CF-Access-Client-Id")).toBe(false);
+});
 
 // --- Logs ---
 
